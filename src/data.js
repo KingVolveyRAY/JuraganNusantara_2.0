@@ -191,8 +191,6 @@ const Data = (() => {
       baseHex: '#ffb324',
       pipHex: '#4b1711',
       rimHex: '#ca580e',
-      buyCoins: 8800,
-      buyGems: 145,
       perk: 'Bidikan lebih akurat 18 poin persentase. Hasil kembar memberi 90 ribu.',
     },
     {
@@ -202,8 +200,6 @@ const Data = (() => {
       baseHex: '#11a466',
       pipHex: '#ffdc71',
       rimHex: '#075942',
-      buyCoins: 8200,
-      buyGems: 135,
       perk: 'Setiap lemparan dengan jumlah minimal 8 memberi 65 ribu.',
     },
     {
@@ -213,8 +209,6 @@ const Data = (() => {
       baseHex: '#fff3dd',
       pipHex: '#e32220',
       rimHex: '#d73517',
-      buyCoins: 9200,
-      buyGems: 155,
       perk: 'Dadu ganjil memberi 50 ribu. Bidikan lebih akurat 12 poin persentase.',
     },
   );
@@ -748,8 +742,8 @@ const Data = (() => {
     region,
     skill,
     perk,
-    buyCoins: buyCoins || { R: 1500, SR: 3000, SSR: 4500, UR: 9200 }[rar],
-    buyGems: buyGems || { R: 32, SR: 65, SSR: 95, UR: 160 }[rar],
+    buyCoins: buyCoins || { R: 1500, SR: 3000, SSR: 4500 }[rar],
+    buyGems: buyGems || { R: 32, SR: 65, SSR: 95 }[rar],
   }));
   const maps = [
     {
@@ -771,8 +765,6 @@ const Data = (() => {
     {
       id: 'malam',
       rar: 'UR',
-      buyCoins: 7400,
-      buyGems: 120,
       art: 'night',
       name: 'Teluk Naga',
       desc: 'Naga laut muncul tiap 2 ronde dan membawa hadiah lebih besar.',
@@ -830,26 +822,96 @@ const Data = (() => {
     }
     return a;
   }
+  // Tiap kategori punya biaya dan jaminan terpisah. Jaminan UR reguler tidak kedaluwarsa.
+  const urLimit = 40;
+  const pools = {
+    chars: {
+      name: 'Karakter',
+      coins: 2400,
+      gems: 48,
+      art: ['cindaku', 'jonggrang'],
+      prizes: 'Karakter R hingga UR',
+    },
+    pendants: {
+      name: 'Jimat',
+      coins: 1500,
+      gems: 30,
+      art: ['talawang', 'mask'],
+      prizes: 'Jimat R hingga UR',
+    },
+    dice: {
+      name: 'Dadu',
+      coins: 3200,
+      gems: 64,
+      art: ['macan', 'komodo'],
+      prizes: 'Jimat R · Dadu SR, SSR dan UR',
+    },
+    maps: {
+      name: 'Peta',
+      coins: 4000,
+      gems: 80,
+      art: ['ship', 'dragon'],
+      prizes: 'Jimat R · Senja Bali SR · Karakter SSR · Teluk Naga UR',
+    },
+    season: { name: 'Musiman', coins: 4800, gems: 96 },
+  };
   function price(type, currency, n) {
-    if (type === 'season') return n * (currency === 'coins' ? 1100 : 22);
-    return n * (type === 'chars' ? (currency === 'coins' ? 800 : 18) : currency === 'coins' ? 500 : 10);
+    if (!Object.hasOwn(pools, type) || !['coins', 'gems'].includes(currency) || ![1, 5, 10].includes(n))
+      return Infinity;
+    return pools[type][currency] * n;
   }
-  // Harga dibayar satu kali sebelum animasi. Melewati animasi tidak mengundi ulang.
+  function rewardType(type, level, rng) {
+    if (type === 'season')
+      return randomItem(level === 4 ? ['chars', 'pendants', 'maps'] : ['chars', 'pendants'], rng);
+    if (type === 'dice') return level === 0 ? 'pendants' : 'dice';
+    if (type === 'maps') return ['pendants', 'maps', 'chars', 'maps'][level];
+    return type;
+  }
+  function award(profile, kind, rar, event, rng) {
+    const catalog = { chars: characters, pendants: PENDANTS, maps, dice: DICE_SKINS }[kind];
+    let options = catalog.filter((x) => x.rar === rar && (rar !== 'EX' || x.season === event.idx));
+    // Dadu UR berikutnya selalu baru sampai ketiganya lengkap.
+    if (kind === 'dice' && rar === 'UR') {
+      const missing = options.filter((d) => !profile.ownedDice.includes(d.id));
+      if (missing.length) options = missing;
+    }
+    const { id } = randomItem(options, rng);
+    const owned = {
+      chars: profile.ownedChars,
+      pendants: profile.pendants,
+      maps: profile.ownedMaps,
+      dice: profile.ownedDice,
+    }[kind];
+    const previous = kind === 'dice' ? Number(owned.includes(id)) : owned[id] || 0;
+    const max = kind === 'maps' || kind === 'dice' ? 1 : 3;
+    const level = Math.min(max, previous + 1);
+    const refund =
+      previous < max
+        ? 0
+        : {
+            chars: 500,
+            pendants: 300,
+            dice: { SR: 600, SSR: 900, UR: 1800 }[rar],
+            maps: rar === 'SR' ? 750 : 2500,
+          }[kind];
+    profile.coins += refund;
+    if (kind === 'dice') {
+      if (!previous) owned.push(id);
+    } else owned[id] = level;
+    return { id, rar, kind, level, refund, isNew: previous === 0 };
+  }
+  // Harga dibayar satu kali sebelum animasi. Lewati tidak mengundi ulang.
   function draw(profile, type, currency, n, rng = Math.random, now = Date.now()) {
-    if (
-      ![1, 5, 10].includes(n) ||
-      !['chars', 'pendants', 'season'].includes(type) ||
-      !['coins', 'gems'].includes(currency)
-    )
-      return [];
     const cost = price(type, currency, n);
-    if (!Number.isFinite(profile[currency]) || profile[currency] < cost) return [];
+    if (!Number.isFinite(cost) || !Number.isSafeInteger(profile[currency]) || profile[currency] < cost)
+      return [];
     profile[currency] -= cost;
     const special = type === 'season',
       event = season(now),
       weights = (special ? specialRates : rates)[n],
       results = [];
     if (special && profile.pity?.key !== event.key) profile.pity = { key: event.key, count: 0 };
+    if (!special) profile.urPity ??= {};
     for (let i = 0; i < n; i++) {
       let v = rng() * 100;
       let level = weights.findIndex((w) => (v -= w) < 0);
@@ -860,29 +922,18 @@ const Data = (() => {
       if (special) {
         if (++profile.pity.count >= 30) level = 4;
         if (level === 4) profile.pity.count = 0;
+      } else {
+        const count = (profile.urPity[type] || 0) + 1;
+        if (count >= urLimit) level = 3;
+        profile.urPity[type] = level === 3 ? 0 : count;
       }
-      const rar = levels[level];
-      const kind = !special
-        ? type
-        : randomItem(level === 4 ? ['chars', 'pendants', 'maps'] : ['chars', 'pendants'], rng);
-      const catalog = kind === 'chars' ? characters : kind === 'maps' ? maps : PENDANTS;
-      const item = randomItem(
-        catalog.filter((x) => x.rar === rar && (rar !== 'EX' || x.season === event.idx)),
-        rng,
-      );
-      const id = item.id;
-      const owned =
-        kind === 'chars' ? profile.ownedChars : kind === 'maps' ? profile.ownedMaps : profile.pendants;
-      const previous = owned[id] || 0,
-        max = kind === 'maps' ? 1 : 3;
-      const refund = previous >= max ? (kind === 'maps' ? 2500 : kind === 'chars' ? 500 : 300) : 0;
-      profile.coins += refund;
-      owned[id] = Math.min(max, previous + 1);
-      results.push({ id, rar, kind, level: owned[id], refund, isNew: previous === 0 });
+      results.push(award(profile, rewardType(type, level, rng), levels[level], event, rng));
     }
     return results;
   }
   return {
+    pools,
+    urLimit,
     specialRates,
     levels,
     season,

@@ -82,15 +82,27 @@ const Progress = ((D) => {
     p.gems += item.reward[1];
     return item.reward;
   }
-  function buyMap(p, id, cur) {
-    const m = D.maps.find((m) => m.id === id);
-    if (!m || p.ownedMaps[id] || !['gems', 'coins'].includes(cur)) return false;
-    const cost = cur === 'coins' ? m.buyCoins : m.buyGems;
-    if (!cost || p[cur] < cost) return false;
+  // Semua pembelian langsung melewati aturan yang sama, termasuk saat memulihkan profil lama.
+  function buy(p, type, id, cur) {
+    if (!['coins', 'gems'].includes(cur) || !['chars', 'dice', 'maps'].includes(type)) return false;
+    const catalog = type === 'chars' ? D.characters : type === 'dice' ? D.dice : D.maps;
+    const item = catalog.find((x) => x.id === id);
+    if (!item || !['R', 'SR', 'SSR'].includes(item.rar)) return false;
+    if (type === 'dice' ? p.ownedDice.includes(id) : type === 'chars' ? p.ownedChars[id] : p.ownedMaps[id])
+      return false;
+    const cost = cur === 'coins' ? item.buyCoins : item.buyGems;
+    if (!(cost > 0) || !Number.isSafeInteger(p[cur]) || p[cur] < cost) return false;
     p[cur] -= cost;
-    p.ownedMaps[id] = 1;
-    p.activeTheme = id;
+    if (type === 'chars') p.ownedChars[id] = 1;
+    if (type === 'dice') p.ownedDice.push(id);
+    if (type === 'maps') {
+      p.ownedMaps[id] = 1;
+      p.activeTheme = id;
+    }
     return true;
+  }
+  function buyMap(p, id, cur) {
+    return buy(p, 'maps', id, cur);
   }
   const safeN = (v, max = 1e9) => (Number.isSafeInteger(v) && v >= 0 ? Math.min(v, max) : 0);
   const list = (v, options) => (Array.isArray(v) ? [...new Set(v.filter((i) => options.includes(i)))] : []);
@@ -130,6 +142,11 @@ const Progress = ((D) => {
       key: typeof p.pity?.key === 'string' ? p.pity.key.slice(0, 7) : '',
       count: safeN(p.pity?.count, 29),
     };
+    out.urPity = Object.fromEntries(
+      Object.keys(D.pools)
+        .filter((k) => k !== 'season')
+        .map((k) => [k, safeN(p.urPity?.[k], D.urLimit - 1)]),
+    );
     out.quests = {};
     for (const key of periods) {
       const q = p.quests?.[key];
@@ -146,6 +163,6 @@ const Progress = ((D) => {
     }
     return out;
   }
-  return { periods, titles, period, add, status, claim, buyMap, clean };
+  return { periods, titles, period, add, status, claim, buy, buyMap, clean };
 })(typeof module !== 'undefined' ? require('./data.js') : Data);
 if (typeof module !== 'undefined') module.exports = Progress;

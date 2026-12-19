@@ -18,6 +18,25 @@ async function test() {
     const url = process.env.GAME_URL || 'http://127.0.0.1:3000/';
     await page.addInitScript(() => {
       const BrowserAudio = Audio;
+      // Ukur gain pada jalur musik asli, tanpa mengganti sumber audio.
+      const original = AudioContext.prototype.createMediaElementSource;
+      AudioContext.prototype.createMediaElementSource = function (element) {
+        const source = original.call(this, element);
+        const connect = source.connect.bind(source);
+        source.connect = (bus) => {
+          window.musicBus = bus;
+          window.meter = this.createAnalyser();
+          bus.connect(meter);
+          return connect(bus);
+        };
+        return source;
+      };
+      window.hasAudio = () => {
+        if (!window.meter) return false;
+        const data = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(data);
+        return data.some((x) => Math.abs(x) > 0.0002);
+      };
       window.Audio = class extends BrowserAudio {
         constructor(...args) {
           super(...args);
@@ -48,16 +67,47 @@ async function test() {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#loading .mascot');
     await page.waitForFunction(() => loading.hidden);
+    const waitSong = async (id, duration, level) => {
+      await page.waitForFunction(
+        ({ id, duration, level }) =>
+          musicTest.currentSrc.endsWith('/' + id + '.mp3') &&
+          Math.round(musicTest.duration) === duration &&
+          musicTest.currentTime > 0.15 &&
+          !musicTest.paused &&
+          window.musicBus &&
+          Math.abs(musicBus.gain.value - level) < 0.002 &&
+          window.hasAudio(),
+        { id, duration, level },
+      );
+      const clip = await page.evaluate(async (name) => {
+        const r = await fetch('/assets/' + name + '.mp3', { headers: { Range: 'bytes=5-20' } });
+        return [r.status, (await r.arrayBuffer()).byteLength];
+      }, id);
+      assert.deepEqual(clip, [206, 16]);
+    };
+    await page.locator('[data-do="prefs"]').first().click();
+    await waitSong('layar', 108, 0.24);
+    await page.evaluate(() => sound.power());
+    await page.waitForFunction(() => musicBus.gain.value < 0.09);
+    await page.waitForFunction(() => musicBus.gain.value > 0.235);
+    console.log('PASS musik lobi 108 dtk · gain 24% → di bawah 9% saat jurus → pulih');
+    await page.locator('[data-audio="matchVolume"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('#overlay [data-do=close]').first().click();
     await page.locator('[data-do="start"]').first().click();
     await page.waitForSelector('#loading .mascot');
-    await page.waitForFunction(() => window.musicTest.currentTime > 0.1);
-    assert.equal(Math.round(await page.evaluate(() => musicTest.duration)), 108);
-    const clip = await page.evaluate(async () => {
-      const r = await fetch('/assets/layar.mp3', { headers: { Range: 'bytes=5-20' } });
-      return [r.status, (await r.arrayBuffer()).byteLength];
-    });
-    assert.deepEqual(clip, [206, 16]);
-    console.log('PASS musik luring · 108 detik · HTTP Range 206');
+    await waitSong('jejak', 96, 0.19);
+    await page.locator('#shroud [data-do=pause]').click();
+    await page.locator('#overlay [data-do=mute]').click();
+    await page.waitForFunction(() => musicTest.paused);
+    await page.locator('#overlay [data-do=mute]').click();
+    await waitSong('jejak', 96, 0.19);
+    await page.locator('#overlay [data-do=leave]').click();
+    await waitSong('layar', 108, 0.24);
+    assert.equal(await page.evaluate(() => Storage.read(saveKey).matchVolume), 19);
+    console.log('PASS lagu laga 96 dtk · volume, bisu, kembali ke lobi dan Range 206 luring');
+    await page.locator('[data-do=start]').first().click();
+    await waitSong('jejak', 96, 0.19);
     await page.locator('.orderCard').first().click();
     await page.waitForFunction(() => game?.seq >= 1);
     assert.deepEqual(errors, []);

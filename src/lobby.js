@@ -160,6 +160,36 @@ function profile() {
     toast('Nama disimpan');
   };
 }
+function mixPanel(playing = false) {
+  const rows = [
+    ['lobbyVolume', 'Lobi', 'Layar Khatulistiwa'],
+    ['matchVolume', 'Laga', 'Jejak Pendekar'],
+    ['effectVolume', 'Efek suara', 'Dadu, langkah dan jurus'],
+  ];
+  return (
+    '<div class="mixPanel">' +
+    rows
+      .slice(playing ? 1 : 0)
+      .map(
+        ([key, label, detail]) =>
+          '<label class="mixRow"><span>' +
+          label +
+          '<small>' +
+          detail +
+          '</small></span><input data-audio="' +
+          key +
+          '" type="range" min="0" max="100" value="' +
+          P[key] +
+          '" aria-label="Volume ' +
+          label +
+          '"><output>' +
+          P[key] +
+          '%</output></label>',
+      )
+      .join('') +
+    '</div>'
+  );
+}
 function prefs() {
   pop(
     'prefs',
@@ -168,7 +198,7 @@ function prefs() {
       .map((k, i) =>
         action(
           'toggle:' + k,
-          ['Musik · Layar Khatulistiwa', 'Efek suara', 'Kurangi animasi'][i] +
+          ['Musik', 'Efek suara', 'Kurangi animasi'][i] +
             '<span class="switch ' +
             (P[k] ? 'on' : '') +
             '"></span>',
@@ -176,6 +206,7 @@ function prefs() {
         ),
       )
       .join('') +
+      mixPanel() +
       '<div class="setting">Kecepatan ' +
       seg([1, 2, 4], P.speed, 'speed', (x) => x + '×') +
       '</div>' +
@@ -239,7 +270,7 @@ function rules() {
     [
       'gacha',
       'Koleksi eksklusif',
-      'Peta dapat dibeli dengan koin atau berlian. Karakter, jimat dan peta EX hanya muncul di gacha musiman. Musim berganti setiap awal bulan.',
+      'UR hanya bisa didapat dari gacha. Pilih Karakter, Jimat, Dadu atau Peta untuk mengejar UR tertentu. Karakter, jimat dan peta EX hanya muncul di gacha musiman. Musim berganti setiap awal bulan.',
     ],
   ];
   pop(
@@ -288,10 +319,12 @@ function maps() {
                 ? 'Sedang dipakai'
                 : P.ownedMaps[m.id]
                   ? 'Pakai peta'
-                  : m.rar === 'EX'
-                    ? 'Eksklusif · ' +
-                      (Data.season().idx === m.season ? 'Gacha musim ini' : 'Musim berikutnya')
-                    : fmt(m.buyCoins) + ' koin / ' + m.buyGems + ' berlian') +
+                  : m.rar === 'UR'
+                    ? 'Hanya di Gacha Peta'
+                    : m.rar === 'EX'
+                      ? 'Eksklusif · ' +
+                        (Data.season().idx === m.season ? 'Gacha musim ini' : 'Musim berikutnya')
+                      : fmt(m.buyCoins) + ' koin / ' + m.buyGems + ' berlian') +
               '</strong></div>',
             'mapEntry ' + (m.id === P.activeTheme ? 'active' : ''),
           ),
@@ -304,6 +337,7 @@ function maps() {
 function chooseMap(id, cur) {
   const m = mapInfo(id);
   if (!P.ownedMaps[m.id]) {
+    if (m.rar === 'UR') return summon('maps');
     if (m.rar === 'EX') {
       if (m.season === Data.season().idx) return summon('season');
       return toast('Peta ini kembali di musim berikutnya.');
@@ -529,6 +563,8 @@ function collection(type, focus) {
         'gold full',
         o.season !== Data.season().idx,
       );
+    else if (o.rar === 'UR')
+      foot = btn('drawType:' + type, img('gacha') + ' Gacha ' + Data.pools[type].name, 'gold full');
     else if (hero || dice)
       foot =
         '<div class="row prices">' +
@@ -546,9 +582,11 @@ function collection(type, focus) {
     'collection',
     hero ? 'Karakter' : dice ? 'Dadu' : 'Jimat',
     '<div class="catalogTop">' +
-      (dice
-        ? '<b>' + P.ownedDice.length + ' / ' + Data.dice.length + ' dadu</b>'
-        : btn('drawType:' + type, img('gacha') + ' Gacha', 'small')) +
+      btn(
+        'drawType:' + type,
+        img('gacha') + ' Gacha' + (dice ? ' · ' + P.ownedDice.length + '/' + Data.dice.length : ''),
+        'small',
+      ) +
       wallet() +
       '</div>' +
       '<div class="shop"><div class="catalog ' +
@@ -616,14 +654,8 @@ function collection(type, focus) {
   if (!old && focus) $('.catalog .selected')?.scrollIntoView({ block: 'nearest' });
 }
 function purchase(cur) {
-  const hero = selectedShop === 'chars',
-    o = (hero ? Data.hero : Data.die)[selectedItem],
-    cost = cur === 'coins' ? o.buyCoins : o.buyGems;
-  if (!o || !cost || (hero ? P.ownedChars[o.id] : P.ownedDice.includes(o.id))) return;
-  if (P[cur] < cost) return poor(cur);
-  P[cur] -= cost;
-  if (hero) P.ownedChars[o.id] = 1;
-  else P.ownedDice.push(o.id);
+  if (panel.dataset.page !== 'collection' || !['chars', 'dice'].includes(selectedShop)) return;
+  if (!Progress.buy(P, selectedShop, selectedItem, cur)) return poor(cur);
   equip();
   sound.landmark();
 }
@@ -650,29 +682,25 @@ function poor(cur) {
 }
 function summon(type = drawType) {
   drawType = type;
-  const chars = type === 'chars',
+  const pool = Data.pools[type],
     season = type === 'season',
     event = Data.season(),
     odds = season ? Data.specialRates : Data.rates;
-  const pity = P.pity?.key === event.key ? P.pity.count : 0;
+  const pity = season ? (P.pity?.key === event.key ? P.pity.count : 0) : P.urPity?.[type] || 0;
+  const arts = season ? [event.hero, event.charm] : pool.art;
   pop(
     'draw',
-    season ? event.name : 'Gacha Pusaka',
+    season ? event.name : 'Gacha ' + pool.name,
     '<div class="catalogTop summonTop">' +
-      seg(
-        ['chars', 'pendants', 'season'],
-        type,
-        'drawType',
-        (x) => ({ chars: 'Karakter', pendants: 'Jimat', season: 'Musiman' })[x],
-      ) +
+      seg(Object.keys(Data.pools), type, 'drawType', (x) => Data.pools[x].name) +
       wallet() +
       '</div>' +
       '<div class="banner" style="--bg:url(&quot;' +
       art(season ? event.map.art : 'night') +
       '&quot;)">' +
       particles(25) +
-      img(season ? event.hero : chars ? 'cindaku' : 'talawang', 'ally') +
-      img(season ? event.charm : chars ? 'jonggrang' : 'mask', 'ally right') +
+      img(arts[0], 'ally') +
+      img(arts[1], 'ally right') +
       img('gacha', 'treasure') +
       '</div>' +
       (season
@@ -691,7 +719,19 @@ function summon(type = drawType) {
           ' tarikan</small><progress value="' +
           pity +
           '" max="30"></progress></div>'
-        : '') +
+        : '<div class="seasonPrize"><b>' +
+          badge('UR') +
+          ' ' +
+          (type === 'maps' && P.ownedMaps.malam
+            ? 'Teluk Naga sudah dimiliki'
+            : 'Dijamin dalam ' + (Data.urLimit - pity) + ' tarikan') +
+          '</b><small>' +
+          pool.prizes +
+          '</small><progress value="' +
+          pity +
+          '" max="' +
+          Data.urLimit +
+          '"></progress></div>') +
       '<div class="row moneySelect"><span>Bayar dengan</span>' +
       seg(['coins', 'gems'], currency, 'currency', (x) => (x === 'coins' ? 'Koin' : 'Berlian')) +
       '</div>' +
@@ -710,7 +750,7 @@ function summon(type = drawType) {
               img(currency) +
               fmt(Data.price(type, currency, n)) +
               '</div>',
-            'pack x' + n,
+            'pack x' + n + (P[currency] < Data.price(type, currency, n) ? ' shortFunds' : ''),
           ),
         )
         .join('') +
@@ -729,8 +769,12 @@ function summon(type = drawType) {
       '<p>Peluang per tarikan sebelum jaminan. Jika belum tercapai, hasil terakhir dinaikkan ke SR untuk ×5 atau SSR untuk ×10. ' +
       (season
         ? 'Hasil EX diundi merata antara tiga hadiah di atas. Tarikan ke-30 tanpa EX pasti memberikan EX. Penghitung dimulai lagi saat mendapat EX atau musim berganti pada awal bulan WIB. Hasil biasa memiliki peluang sama untuk jenis karakter atau jimat. '
+        : 'Setiap kategori reguler memiliki penghitung sendiri. Jika belum mendapat UR, tarikan ke-40 dijamin UR. Penghitung kembali ke nol saat mendapat UR dan tetap tersimpan saat musim berganti. ') +
+      (type === 'dice'
+        ? 'Dadu UR dipilih merata dari yang belum dimiliki sampai ketiganya lengkap. Duplikat dadu SR, SSR dan UR menghasilkan 600, 900 dan 1.800 koin. '
         : '') +
-      'Setiap item dalam jenis dan tingkat yang sama punya peluang setara. Duplikat meningkatkan level hingga 3. Selebihnya mendapat 500 koin untuk karakter, 300 untuk jimat. Duplikat peta mendapat 2.500 koin.</p></details>',
+      (season || type === 'maps' ? 'Duplikat peta SR menghasilkan 750 koin, UR atau EX 2.500 koin. ' : '') +
+      'Peluang setara untuk setiap item yang tersedia dalam jenis dan tingkat yang sama. Duplikat karakter atau jimat meningkatkan level hingga 3, lalu memberi 500 atau 300 koin.</p></details>',
     'gachaPanel',
   );
   if (season) panel.dataset.season = event.key;
@@ -742,7 +786,13 @@ function pull(n) {
     return toast('Musim berganti. Lihat hadiah baru sebelum menarik.');
   }
   const results = Data.draw(P, drawType, currency, n);
-  if (!results.length) return poor(currency);
+  if (!results.length)
+    return toast(
+      'Kurang ' +
+        fmt(Data.price(drawType, currency, n) - P[currency]) +
+        (currency === 'coins' ? ' koin' : ' berlian') +
+        '. Main lagi atau ambil hadiah misi.',
+    );
   P.draws += n;
   Progress.add(P, { draws: n });
   P.lastPull = { type: drawType, results };
@@ -769,18 +819,29 @@ function showPull(skip) {
   clearTimeout(skipTimer);
   const results = drawing;
   drawing = null;
-  const chars = drawType === 'chars';
   P.lastPull = null;
   save();
   const items = results
     .map((r, i) => {
       const kind = r.kind || drawType,
         chars = kind === 'chars';
-      const item = chars ? Data.hero[r.id] : kind === 'maps' ? mapInfo(r.id) : Data.charm[r.id];
+      const item = chars
+        ? Data.hero[r.id]
+        : kind === 'dice'
+          ? Data.die[r.id]
+          : kind === 'maps'
+            ? mapInfo(r.id)
+            : Data.charm[r.id];
       return action(
         'prize:' + kind + ':' + r.id,
         '<div class="prizeArt">' +
-          (kind === 'maps' ? img(item.art, 'mapPrize') : chars ? img(item.id) : picItem(item.id)) +
+          (kind === 'dice'
+            ? diePreview(item.id)
+            : kind === 'maps'
+              ? img(item.art, 'mapPrize')
+              : chars
+                ? img(item.id)
+                : picItem(item.id)) +
           '</div>' +
           badge(r.rar) +
           '<b>' +

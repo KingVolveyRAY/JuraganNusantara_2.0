@@ -73,6 +73,7 @@ async function enterGame(g, mode, net = null) {
   home.hidden = true;
   home.innerHTML = '';
   board.hidden = false;
+  sound.setScene('match');
   sound.buy();
   const started = intro(game.map);
   for (const id of ['crouch', 'winhero', ...game.players.map((p) => 'jump_' + p.hero)]) {
@@ -94,6 +95,7 @@ function persist() {
   }
 }
 function leaveGame() {
+  sound.setScene('lobby');
   ++run;
   loadToken++;
   cancelGauge();
@@ -128,6 +130,7 @@ function pauseMenu() {
       game.limit +
       '</p>' +
       btn('close', 'Kembali bermain', 'gold full') +
+      mixPanel(true) +
       '<div class="setting">Kecepatan ' +
       seg([1, 2, 4], P.speed, 'speed', (x) => x + '×') +
       '</div>' +

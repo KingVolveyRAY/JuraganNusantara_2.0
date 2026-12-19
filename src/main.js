@@ -203,6 +203,27 @@ function handle(code) {
       return rooms.action(b);
   }
 }
+document.addEventListener('input', (e) => {
+  const key = e.target.dataset.audio;
+  if (!['lobbyVolume', 'matchVolume', 'effectVolume'].includes(key)) return;
+  const v = e.target.valueAsNumber;
+  if (!Number.isInteger(v) || v < 0 || v > 100) return;
+  P[key] = v;
+  e.target.nextElementSibling.textContent = v + '%';
+  if (v > 0) {
+    const field = key === 'effectVolume' ? 'fx' : 'music';
+    P.quiet = false;
+    P[field] = true;
+    $('[data-do="toggle:' + field + '"] .switch')?.classList.add('on');
+    const mute = $('#overlay [data-do=mute]');
+    if (mute) mute.innerHTML = icon('sound') + ' Bisukan';
+  }
+  soundPrefs();
+  save();
+});
+document.addEventListener('change', (e) => {
+  if (e.target.dataset.audio === 'effectVolume') sound.dice();
+});
 document.addEventListener('pointerdown', () => sound.start(), { once: true });
 document.addEventListener('keydown', () => sound.start(), { once: true });
 document.addEventListener('click', (evt) => {

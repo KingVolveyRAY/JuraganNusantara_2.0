@@ -120,8 +120,8 @@ const saveKey = 'juragan-nusantara-3',
   prev = Storage.read(saveKey);
 const defaultState = {
   playerName: 'Juragan',
-  coins: 12500,
-  gems: 250,
+  coins: 3000,
+  gems: 40,
   wins: 0,
   played: 0,
   builds: 0,
@@ -141,6 +141,9 @@ const defaultState = {
   pendants: {},
   equippedPendants: [],
   music: true,
+  lobbyVolume: 24,
+  matchVolume: 18,
+  effectVolume: 85,
   fx: true,
   speed: 1,
   quiet: false,
@@ -149,6 +152,8 @@ const defaultState = {
   friends: ['kancil', 'nyai', 'komo'],
 };
 const P = { ...defaultState, ...(prev || legacy) };
+for (const key of ['lobbyVolume', 'matchVolume', 'effectVolume'])
+  if (!Number.isInteger(P[key]) || P[key] < 0 || P[key] > 100) P[key] = defaultState[key];
 P.ownedChars = { ...defaultState.ownedChars, ...P.ownedChars };
 P.ownedDice = [...new Set([...defaultState.ownedDice, ...P.ownedDice])];
 if (!prev && legacy.ownedChars) {
@@ -168,7 +173,7 @@ const mapInfo = (id = P.activeTheme) => Data.maps.find((m) => m.id === id) || Da
 const modes = { solo: 'Lawan Bot', friends: 'Main Lokal', online: 'Ruang Online', ranked: 'Ranked' };
 function soundPrefs() {
   document.body.classList.toggle('reduced', P.reduced);
-  sound.settings(!P.quiet && P.music, !P.quiet && P.fx);
+  sound.settings(P);
   if ($('#muteBtn')) $('#muteBtn').innerHTML = icon(P.quiet ? 'mute' : 'sound');
 }
 function wallet(plus = false) {

@@ -59,17 +59,19 @@ test('27 target bertingkat, peti 3/6/9, hadiah dan klaim tunggal', () => {
   assert.ok(P.periods.every((k) => !P.status(P.clean(p), k, at).ready));
 });
 
-test('Pembelian peta permanen sekali bayar, EX dikunci untuk musim', () => {
+test('Pembelian langsung Senja Bali sekali bayar. UR dan EX terkunci', () => {
   for (const currency of ['coins', 'gems']) {
     const p = make(),
       initial = p[currency];
-    assert.equal(P.buyMap(p, 'malam', currency), true);
+    assert.equal(P.buyMap(p, 'senja', currency), true);
+    assert.equal(P.buyMap(p, 'senja', currency), false);
     assert.equal(P.buyMap(p, 'malam', currency), false);
     assert.equal(P.buyMap(p, 'istana', currency), false);
-    assert.equal(p[currency], initial - (currency === 'coins' ? 7400 : 120));
-    assert.equal(P.clean(p).activeTheme, 'malam');
-    p[currency] = 0;
-    assert.equal(P.buyMap(p, 'senja', currency), false);
+    assert.equal(p[currency], initial - (currency === 'coins' ? 3800 : 65));
+    assert.equal(P.clean(p).activeTheme, 'senja');
+    const empty = make();
+    empty[currency] = 0;
+    assert.equal(P.buyMap(empty, 'senja', currency), false);
   }
 });
 
@@ -87,13 +89,14 @@ test('Peluang UR dan EX, jaminan per paket dan semua katalog UR', () => {
       prev = table[n].at(-1);
     }
   }
-  for (const type of ['chars', 'pendants', 'season']) {
+  for (const type of Object.keys(D.pools)) {
     for (const n of [5, 10]) {
       const p = make();
+      p.gems = 1500;
       const draws = D.draw(p, type, 'gems', n, () => 0, at);
       assert.equal(draws.length, n);
       assert.equal(draws.at(-1).rar, n === 5 ? 'SR' : 'SSR');
-      assert.equal(p.gems, 250 - D.price(type, 'gems', n));
+      assert.equal(p.gems, 1500 - D.price(type, 'gems', n));
     }
   }
 });
@@ -122,4 +125,97 @@ test('Gacha musiman menjamin EX ke-30, pergantian hadiah dan konversi peta dupli
   p.pity = { key: D.season(at).key, count: 29 };
   assert.equal(D.draw(p, 'season', 'gems', 1, () => 0, at + 1)[0].rar, 'R');
   assert.deepEqual(p.pity, { key: D.season(at + 1).key, count: 1 });
+});
+
+test('Katalog dan aturan pembelian menolak seluruh UR dan EX tanpa mengubah saldo', () => {
+  const profile = make(),
+    before = structuredClone(profile);
+  for (const [type, items] of Object.entries({
+    chars: D.characters,
+    pendants: D.pendants,
+    dice: D.dice,
+    maps: D.maps,
+  })) {
+    for (const item of items.filter((x) => ['UR', 'EX'].includes(x.rar))) {
+      assert.equal(item.buyCoins, undefined);
+      assert.equal(item.buyGems, undefined);
+      for (const cur of ['coins', 'gems']) assert.equal(P.buy(profile, type, item.id, cur), false);
+    }
+  }
+  assert.deepEqual(profile, before);
+  assert.equal(P.buy(profile, 'dice', 'zamrud', 'coins'), true);
+  assert.equal(P.buy(profile, 'dice', 'zamrud', 'coins'), false);
+  assert.equal(profile.coins, 10700);
+  assert.ok(profile.ownedDice.includes('zamrud'));
+});
+test('Biaya berbeda untuk lima kategori, dana kurang tidak membayar atau mengubah jaminan', () => {
+  const prices = {
+    pendants: [1500, 30],
+    chars: [2400, 48],
+    dice: [3200, 64],
+    maps: [4000, 80],
+    season: [4800, 96],
+  };
+  for (const [type, amounts] of Object.entries(prices)) {
+    for (const [i, cur] of ['coins', 'gems'].entries())
+      for (const n of [1, 5, 10]) {
+        const profile = make(),
+          amount = n * amounts[i];
+        profile[cur] = amount - 1;
+        const before = structuredClone(profile);
+        assert.equal(D.price(type, cur, n), amount);
+        assert.deepEqual(D.draw(profile, type, cur, n), []);
+        assert.deepEqual(profile, before);
+        profile[cur] = amount;
+        const results = D.draw(profile, type, cur, n, () => 0);
+        assert.equal(results.length, n);
+        assert.equal(profile[cur], i === 0 ? results.reduce((a, r) => a + r.refund, 0) : 0);
+      }
+  }
+});
+test('Jaminan UR per kategori sampai 40 tarikan bertahan lintas musim dan sinkronisasi', () => {
+  for (const type of ['chars', 'pendants', 'dice', 'maps']) {
+    let profile = P.clean({ coins: 500000, gems: 10000 });
+    for (let i = 0; i < 39; i++) assert.notEqual(D.draw(profile, type, 'coins', 1, () => 0, at)[0].rar, 'UR');
+    D.draw(profile, 'season', 'coins', 1, () => 0, at);
+    profile = P.clean(profile);
+    assert.equal(profile.urPity[type], 39);
+    assert.ok(Object.entries(profile.urPity).every(([k, v]) => k === type || v === 0));
+    const [item] = D.draw(profile, type, 'gems', 5, () => 0, at + 1);
+    assert.equal(item.kind, type);
+    assert.equal(item.rar, 'UR');
+    assert.equal(profile.urPity[type], 4);
+    assert.equal(profile.pity.count, 1);
+    assert.equal(D.draw(profile, type, 'coins', 1, () => 0.999, at + 1)[0].rar, 'UR');
+    assert.equal(profile.urPity[type], 0);
+  }
+});
+test('Gacha Dadu mengutamakan UR unik, peta tersimpan, dan pemilik lama tetap bisa memakai UR', () => {
+  const profile = P.clean({
+    coins: 100000,
+    gems: 1500,
+    ownedDice: ['singa'],
+    ownedMaps: { malam: 1 },
+    ownedChars: { rangda: 2 },
+    selectedChar: 'rangda',
+    selectedDice: 'singa',
+    activeTheme: 'malam',
+  });
+  for (const item of ['macan', 'komodo', 'macan']) {
+    const r = [0.999, 0];
+    const roll = D.draw(profile, 'dice', 'coins', 1, () => r.shift())[0];
+    assert.equal(roll.id, item);
+    assert.equal(roll.refund, profile.ownedDice.length === 5 && !roll.isNew ? 1800 : 0);
+  }
+  assert.equal(profile.ownedDice.length, 5);
+  assert.equal(D.draw(profile, 'maps', 'gems', 1, () => 0.999)[0].refund, 2500);
+  const saved = P.clean(profile);
+  assert.deepEqual(
+    [saved.selectedChar, saved.ownedChars.rangda, saved.selectedDice, saved.activeTheme],
+    ['rangda', 2, 'singa', 'malam'],
+  );
+  const fresh = make();
+  const item = D.draw(fresh, 'maps', 'coins', 1, () => 0.999)[0];
+  assert.equal(item.id, 'malam');
+  assert.ok(P.clean(fresh).ownedMaps.malam);
 });

@@ -80,24 +80,38 @@ Setiap peta memiliki efek sendiri di rute 28 petak yang sama. Peta terbuka perma
 | --- | --- | --- |
 | Pulau Nusantara · R | Peta awal | Gaji naik Rp50.000 setiap melewati Mulai. |
 | Senja Bali · SR | 3.800 koin atau 65 berlian | Pengali sewa Festival menjadi 3× hingga batas 8×. |
-| Teluk Naga · UR | 7.400 koin atau 120 berlian | Naga muncul setiap dua ronde dengan hadiah lebih besar. |
+| Teluk Naga · UR | Hanya di Gacha Peta | Naga muncul setiap dua ronde dengan hadiah lebih besar. |
 | Istana Keong Mas · EX | Kirab Keong Mas, bulan ganjil | Setiap pembangunan mengembalikan Rp35.000. |
 | Kayangan Basuki · EX | Gelora Basuki, bulan genap | Naga muncul setiap ronde dengan hadiah dasar Rp60.000. |
 
 Buka **Gacha → Musiman**. Setiap hasil **EX** punya kesempatan yang sama untuk memberikan karakter, jimat, atau peta musim itu. Kirab Keong Mas membawa Keong Mas, Cangkang Surya dan Istana Keong Mas. Gelora Basuki membawa Naga Basuki, Mustika Basuki dan Kayangan Basuki.
 
+### Gacha dan jaminan UR
+
+Karakter, dadu, jimat dan peta **UR hanya tersedia lewat gacha**. Pemain lama tetap memiliki saldo dan item yang sudah terbuka. Profil baru mulai dengan 3.000 koin dan 40 berlian. Contohnya, untuk Gacha Dadu ×5, kumpulkan 16.000 koin atau 320 berlian dari laga, misi, dan peti.
+
+| Kategori | Koin per tarikan | Berlian per tarikan | Hadiah |
+| --- | ---: | ---: | --- |
+| Jimat | 1.500 | 30 | Jimat R sampai UR |
+| Karakter | 2.400 | 48 | Karakter R sampai UR |
+| Dadu | 3.200 | 64 | Jimat R, dadu SR, SSR dan UR |
+| Peta | 4.000 | 80 | Jimat R, Senja Bali SR, karakter SSR, Teluk Naga UR |
+| Musiman | 4.800 | 96 | Karakter dan jimat R sampai UR, tiga hadiah EX musiman |
+
+Empat kategori reguler punya penghitung terpisah. **Jika 39 tarikan berturut-turut belum memberikan UR, tarikan ke-40 pasti UR.** Penghitung kembali ke nol tiap kali mendapat UR di kategori itu, tetap tersimpan saat ganti musim dan ikut sinkronisasi. Dadu UR yang belum dimiliki diprioritaskan sampai ketiganya lengkap. Paket ×5 dan ×10 menghitung tiap tarikan secara terpisah.
+
 | Paket | R | SR | SSR | UR | EX |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Karakter atau jimat ×1 | 61% | 32% | 6% | 1% | — |
-| Karakter atau jimat ×5 | 52% | 35% | 10% | 3% | — |
-| Karakter atau jimat ×10 | 41% | 38% | 15% | 6% | — |
+| Reguler ×1 | 61% | 32% | 6% | 1% | — |
+| Reguler ×5 | 52% | 35% | 10% | 3% | — |
+| Reguler ×10 | 41% | 38% | 15% | 6% | — |
 | Musiman ×1 | 55% | 30% | 10% | 3% | 2% |
 | Musiman ×5 | 42% | 34% | 14% | 6% | 4% |
 | Musiman ×10 | 30% | 34% | 19% | 10% | 7% |
 
 - Peluang berlaku **per tarikan** sebelum jaminan. Paket ×5 menjamin minimal satu SR ke atas, ×10 satu SSR ke atas. Jika perlu, hasil terakhir dinaikkan. Tarikan musiman ke-30 tanpa EX dijamin EX. Penghitung diulang setelah mendapat EX atau saat musim berganti.
-- Satu tarikan karakter seharga 800 koin atau 18 berlian, jimat 500 atau 10, musiman 1.100 atau 22. Hasil musiman selain EX terbagi rata antara karakter dan jimat. Setiap item sejenis pada tingkat sama berpeluang setara.
-- **Lewati** langsung membuka hasil yang sudah diundi. Duplikat meningkatkan bintang atau level hingga 3, lalu kembali sebagai 500 koin untuk karakter atau 300 untuk jimat. Duplikat peta memberi 2.500 koin.
+- Harga paket adalah harga satu tarikan dikali jumlah tarikan. Hasil musiman selain EX terbagi rata antara karakter dan jimat. Setiap item yang memenuhi syarat dalam jenis dan tingkat yang sama berpeluang setara.
+- **Lewati** langsung membuka hasil yang sudah diundi. Duplikat meningkatkan bintang atau level hingga 3, lalu kembali sebagai 500 koin untuk karakter atau 300 untuk jimat. Duplikat peta SR memberi 750 koin, UR atau EX 2.500 koin. Duplikat dadu SR, SSR dan UR masing-masing memberi 600, 900 dan 1.800 koin.
 
 ### 27 misi dan 6 peti
 
@@ -172,6 +186,19 @@ CHECK_DB=1 npm run test:online
 
 ## Musik dan ilustrasi
 
-🎵 **[Layar Khatulistiwa](assets/layar.mp3)** adalah instrumental orisinal 48 birama berdurasi 1 menit 48 detik dengan warna bunyi suling, kendang, gong, saron, bonang dan dawai petik. Musik mulai setelah interaksi pertama. [Partitur dan perender](music/layar.py) menggunakan sintesis stereo. Untuk merender ulang, pasang NumPy, SciPy dan FFmpeg, lalu jalankan <code>python3 music/layar.py</code>. MP3 siap pakai sudah tersedia di repo.
+| Suara | Volume awal | Pilihan musik dan efek |
+| --- | ---: | --- |
+| Lobi | 24% | [Layar Khatulistiwa](assets/layar.mp3) · 1 menit 48 detik · suling, petikan, dan gamelan |
+| Pertandingan | 18% | [Jejak Pendekar](assets/jejak.mp3) · 1 menit 36 detik · kendang, saron, dan bonang |
+| Efek suara | 85% | Ketukan dadu, langkah dan jurus mengikuti warna nada kedua lagu |
+
+<p align="center">
+ <img src="docs/audio.webp" width="31%" alt="Pengaturan volume lobi, pertandingan dan efek suara">
+ <img src="docs/gacha-dadu.webp" width="31%" alt="Gacha Dadu dan penghitung jaminan UR">
+</p>
+
+Musik mulai setelah interaksi pertama. Saat efek terdengar, musik otomatis merendah lalu kembali perlahan. Atur tiga volume di **Pengaturan** atau sesuaikan suara pertandingan dari **Jeda**. Volume disimpan di perangkat. Kedua lagu dapat diputar luring di PWA dan HTML satu berkas.
+
+Kedua komposisi menggunakan [instrumen sintetis bersama](music/orkes.py). MP3 sudah tersedia di repo. Untuk merender ulang, pasang NumPy, SciPy dan FFmpeg, lalu jalankan <code>python3 music/layar.py</code> dan <code>python3 music/jejak.py</code>.
 
 Diadaptasi dari HTML Juragan Nusantara 3D — Edisi Pusaka yang diberikan pemilik proyek. Papan menggunakan ilustrasi berlapis, sprite, proyeksi perspektif dan animasi CSS. Ilustrasi baru dibuat dengan bantuan AI berdasarkan arahan visual dan referensi yang disertakan. Karakter merupakan interpretasi fantasi untuk permainan. Komo adalah maskot komodo orisinal. Font Nunito dan Lilita One disertakan dengan lisensi SIL Open Font License di `assets/fonts/`.
