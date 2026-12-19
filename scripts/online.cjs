@@ -23,6 +23,16 @@ async function test() {
   const health = await (await fetch(new URL('/api/health', origin))).json();
   assert.equal(health.storage, 'postgres');
   console.log('GET /api/health', JSON.stringify(health));
+  const standings = await fetch(new URL('/api/league', origin), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'board' }),
+  });
+  const { rows } = await standings.json();
+  assert.equal(standings.status, 200);
+  assert.ok(Array.isArray(rows) && rows.length <= 50);
+  assert.ok(rows.every((r) => r.games > 0 && !r.profile && !r.key && !r.access_hash));
+  console.log('PASS peringkat nasional · hanya statistik publik');
   let code;
   try {
     const a = await send(origin, { action: 'create', player: players[0], limit: 5 });

@@ -1,12 +1,5 @@
 'use strict';
-const today = () => new Date().toLocaleDateString('sv-SE');
-const missions = [
-  ['first', 'Petualangan pertama', 'Selesaikan satu pertandingan.', 'played', 1, 1800, 35],
-  ['cities', 'Juragan properti', 'Bangun atau rebut 5 properti.', 'builds', 5, 1500, 25],
-  ['gacha', 'Pemburu pusaka', 'Tarik gacha 10 kali.', 'draws', 10, 1200, 20],
-  ['win', 'Juara Nusantara', 'Menangkan satu pertandingan.', 'wins', 1, 2600, 50],
-  ['fleet', 'Saudagar ulung', 'Mainkan 5 pertandingan.', 'played', 5, 3800, 85],
-];
+const today = () => Progress.period('day').id;
 function menuButton(id, pic, label, notify = false) {
   return action(
     id,
@@ -74,7 +67,7 @@ function chosen() {
 }
 function renderHome() {
   const m = mapInfo(),
-    reward = missions.some(([id, , , prop, n]) => P[prop] >= n && !P.claimed.includes(id));
+    reward = Progress.periods.some((period) => Progress.status(P, period).ready);
   home.style.setProperty('--scene', 'url("' + art('lobby') + '")');
   home.innerHTML =
     '<div class="scenery"></div><div class="ambient">' +
@@ -84,11 +77,13 @@ function renderHome() {
     header() +
     img('logo', 'logo', 'Juragan Nusantara') +
     '<nav class="bank leftBank">' +
+    menuButton('league', 'cup', 'Ranked') +
     menuButton('chars', 'deer', 'Karakter') +
-    menuButton('dice', 'dice', 'Dadu') +
+    menuButton('dice', 'macan', 'Dadu') +
     menuButton('pendants', 'pendant', 'Jimat') +
     '</nav>' +
     '<nav class="bank rightBank">' +
+    menuButton('league:board', 'petiemas', 'Peringkat') +
     menuButton('daily', 'gift', 'Hadiah', P.gift !== today()) +
     menuButton('missions', 'quest', 'Misi', reward) +
     menuButton('draw', 'gacha', 'Gacha') +
@@ -144,11 +139,16 @@ function profile() {
       [
         [P.played, 'Laga'],
         [P.wins, 'Menang'],
-        [Data.characters.filter((h) => P.ownedChars[h.id]).length + '/19', 'Karakter'],
+        [Data.characters.filter((h) => P.ownedChars[h.id]).length + '/' + Data.characters.length, 'Karakter'],
       ]
         .map(([n, txt]) => '<div><b>' + n + '</b>' + txt + '</div>')
         .join('') +
-      '</div><button class="btn gold full" type="submit">Simpan nama</button></form>',
+      '</div><button class="btn gold full" type="submit">Simpan nama</button></form>' +
+      btn(
+        'sync:open',
+        League.linked() ? 'Sinkronisasi · Terhubung' : 'Sinkronisasi progres',
+        'full syncButton',
+      ),
     'compact',
   );
   $('#nickname').onsubmit = (e) => {
@@ -168,7 +168,7 @@ function prefs() {
       .map((k, i) =>
         action(
           'toggle:' + k,
-          ['Musik gamelan', 'Efek suara', 'Kurangi animasi'][i] +
+          ['Musik · Layar Khatulistiwa', 'Efek suara', 'Kurangi animasi'][i] +
             '<span class="switch ' +
             (P[k] ? 'on' : '') +
             '"></span>',
@@ -183,6 +183,7 @@ function prefs() {
       btn('help', icon('help') + ' Cara main', 'gold') +
       (document.fullscreenEnabled ? btn('expand', icon('expand') + ' Layar penuh') : '') +
       '</div>' +
+      btn('sync:open', 'Sinkronisasi profil', 'full syncButton') +
       (mobileApp ? mobileApp.settings() : '') +
       '<p class="hint">Progres tersimpan di perangkat ini.</p>',
     'compact',
@@ -225,6 +226,21 @@ function rules() {
       'Naga laut',
       'Saat naga muncul, ketuk sebelum melempar dadu untuk mengambil bonus. Ketuk petak mana pun untuk melihat harga dan pemiliknya.',
     ],
+    [
+      'cup',
+      'Liga Nusantara',
+      'Aktifkan sinkronisasi dari Profil dan simpan kode pribadimu. Pilih Ranked untuk duel lima ronde melawan pemain lain. Hasil pertandingan masuk ke papan nasional.',
+    ],
+    [
+      'petiemas',
+      'Misi dan peti',
+      'Buka peti setelah 3, 6 dan 9 misi harian atau mingguan selesai. Misi bulanan memberi hadiah lebih besar. Klaim sebelum pukul 00.00 WIB di akhir periode.',
+    ],
+    [
+      'gacha',
+      'Koleksi eksklusif',
+      'Peta dapat dibeli dengan koin atau berlian. Karakter, jimat dan peta EX hanya muncul di gacha musiman. Musim berganti setiap awal bulan.',
+    ],
   ];
   pop(
     'help',
@@ -247,19 +263,36 @@ function seg(values, selected, id, label = (x) => x) {
 function maps() {
   pop(
     'maps',
-    'Pilih peta',
-    '<div class="mapList">' +
+    'Galeri peta',
+    '<div class="catalogTop"><b>' +
+      Object.keys(P.ownedMaps).length +
+      ' / ' +
+      Data.maps.length +
+      ' peta</b>' +
+      wallet() +
+      '</div>' +
+      '<div class="mapList">' +
       Data.maps
         .map((m) =>
           action(
             'map:' + m.id,
             img(m.art) +
-              '<div><h3>' +
+              '<div>' +
+              badge(m.rar) +
+              '<h3>' +
               m.name +
               '</h3><p>' +
               m.desc +
-              '</p></div>' +
-              (m.id === P.activeTheme ? icon('check') : ''),
+              '</p><strong>' +
+              (P.activeTheme === m.id
+                ? 'Sedang dipakai'
+                : P.ownedMaps[m.id]
+                  ? 'Pakai peta'
+                  : m.rar === 'EX'
+                    ? 'Eksklusif · ' +
+                      (Data.season().idx === m.season ? 'Gacha musim ini' : 'Musim berikutnya')
+                    : fmt(m.buyCoins) + ' koin / ' + m.buyGems + ' berlian') +
+              '</strong></div>',
             'mapEntry ' + (m.id === P.activeTheme ? 'active' : ''),
           ),
         )
@@ -268,23 +301,65 @@ function maps() {
     'wide',
   );
 }
+function chooseMap(id, cur) {
+  const m = mapInfo(id);
+  if (!P.ownedMaps[m.id]) {
+    if (m.rar === 'EX') {
+      if (m.season === Data.season().idx) return summon('season');
+      return toast('Peta ini kembali di musim berikutnya.');
+    }
+    if (!cur)
+      return pop(
+        'buyMap',
+        m.name,
+        img(m.art, 'mapDetail') +
+          '<p>' +
+          m.desc +
+          '</p>' +
+          wallet() +
+          '<p>Buka permanen dengan salah satu mata uang.</p><div class="row prices">' +
+          ['coins', 'gems']
+            .map((c) =>
+              btn('buyMap:' + m.id + ':' + c, img(c) + fmt(c === 'coins' ? m.buyCoins : m.buyGems), 'gold'),
+            )
+            .join('') +
+          '</div>' +
+          btn('maps', 'Batal', 'full'),
+        'compact account',
+      );
+    if (!Progress.buyMap(P, id, cur)) return poor(cur);
+    sound.landmark();
+    toast('Peta terbuka · ' + m.name);
+  }
+  P.activeTheme = m.id;
+  save();
+  closePanel();
+  renderHome();
+}
 function mode() {
-  const local = P.mode !== 'online';
+  const local = !['online', 'ranked'].includes(P.mode);
   pop(
     'mode',
     'Mode permainan',
-    seg(['solo', 'friends', 'online'], P.mode, 'modeSet', (x) => modes[x]) +
+    seg(
+      ['solo', 'friends', 'online', 'ranked'],
+      P.mode,
+      'modeSet',
+      (x) => ({ solo: 'Bot', friends: 'Lokal', online: 'Online', ranked: 'Ranked' })[x],
+    ) +
       '<p>' +
       {
+        ranked:
+          'Duel nasional lima ronde dengan perlengkapan setara. Hasil menentukan poin dan posisi di papan peringkat.',
         solo: 'Hadapi lawan komputer dengan karakter dan strategi berbeda.',
         friends: 'Bermain bergantian di satu perangkat. Ketuk karakter teman untuk menggantinya.',
         online: 'Buat ruang atau masukkan kode dari teman di server yang sama. Ruang mendukung 2–4 pemain.',
       }[P.mode] +
       '</p>' +
       (local ? '<div class="setting">Total pemain' + seg([2, 3, 4], P.count, 'count') + '</div>' : '') +
-      '<div class="setting">Ronde' +
-      seg([5, 12, 25], P.limit, 'limit') +
-      '</div>' +
+      (P.mode === 'ranked'
+        ? ''
+        : '<div class="setting">Ronde' + seg([5, 12, 25], P.limit, 'limit') + '</div>') +
       (P.mode === 'friends'
         ? '<div class="friends">' +
           P.friends
@@ -298,7 +373,11 @@ function mode() {
             .join('') +
           '</div>'
         : '') +
-      btn('saveMode', local ? 'Selesai' : 'Buka ruang online', 'gold full'),
+      btn(
+        'saveMode',
+        local ? 'Selesai' : P.mode === 'ranked' ? 'Buka liga' : 'Buka ruang online',
+        'gold full',
+      ),
     'compact',
   );
 }
@@ -321,51 +400,106 @@ function daily() {
     'compact',
   );
 }
-function missionList() {
+let periodKey = 'day';
+const endTime = (date) =>
+  date.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' }) +
+  ' · 00.00 WIB';
+function missionList(key = 'day') {
+  if (!Progress.periods.includes(key)) return;
+  const pos = periodKey === key && panel.dataset.page === 'missions' ? $('.panelBody').scrollTop : 0;
+  periodKey = key;
+  const { goals, boxes, completed } = Progress.status(P, key);
+  const names = ['petiperunggu', 'petiperak', 'petiemas'];
   pop(
     'missions',
     'Misi Juragan',
-    missions
-      .map(([id, h, desc, key, n, c, g]) => {
-        const got = P.claimed.includes(id),
-          a = Math.min(n, P[key]);
-        return (
-          '<div class="mission"><div><h3>' +
-          h +
-          '</h3><p>' +
-          desc +
-          '</p>' +
-          reward(c, g) +
-          '</div>' +
-          btn('claim:' + id, got ? 'Diambil' : a >= n ? 'Ambil' : a + ' / ' + n, 'gold', got || a < n) +
+    '<div class="questTabs">' +
+      seg(Progress.periods, key, 'quest', (k) => Progress.titles[Progress.periods.indexOf(k)]) +
+      '</div>' +
+      '<div class="questHead"><b>' +
+      completed +
+      ' / 9 selesai</b><small>Reset ' +
+      endTime(Progress.period(key).end) +
+      '</small></div>' +
+      (boxes.length
+        ? '<div class="chests">' +
+          boxes
+            .map((box, i) =>
+              action(
+                'chest:' + i,
+                img(names[i]) +
+                  '<b>' +
+                  (box.claimed ? 'Sudah dibuka' : box.done ? 'Buka peti' : box.target + ' misi') +
+                  '</b>' +
+                  reward(...box.reward),
+                'chest ' + (box.done && !box.claimed ? 'ready' : ''),
+                'Peti ' + box.target + ' misi',
+                box.claimed || !box.done,
+              ),
+            )
+            .join('') +
           '</div>'
-        );
-      })
-      .join(''),
+        : '') +
+      goals
+        .map(
+          (job, i) =>
+            '<div class="mission task"><div><h3>' +
+            job.title +
+            '</h3><progress max="' +
+            job.target +
+            '" value="' +
+            job.count +
+            '"></progress>' +
+            reward(...job.reward) +
+            '</div>' +
+            btn(
+              'claim:' + i,
+              job.claimed ? 'Diambil' : job.done ? 'Ambil' : job.count + ' / ' + job.target,
+              'gold',
+              job.claimed || !job.done,
+            ) +
+            '</div>',
+        )
+        .join('') +
+      '<p class="hint">Statistik pertandingan dihitung setelah laga selesai.</p>',
+    'questPanel',
   );
+  $('.panelBody').scrollTop = pos;
 }
-function claimGift(id) {
-  let c = 1500,
-    g = 30;
-  if (!id) {
-    if (P.gift === today()) return;
-    P.gift = today();
-  } else {
-    const m = missions.find((x) => x[0] === id);
-    if (!m || P.claimed.includes(id) || P[m[3]] < m[4]) return;
-    c = m[5];
-    g = m[6];
-    P.claimed.push(id);
-  }
-  P.coins += c;
-  P.gems += g;
+function takeQuest(n, kind) {
+  const prize = Progress.claim(P, periodKey, kind, n);
+  if (!prize) return missionList(periodKey);
+  save();
+  sound.win();
+  renderHome();
+  missionList(periodKey);
+  if (kind === 'boxes') {
+    pop(
+      'openChest',
+      'Peti terbuka',
+      '<div class="center glory">' +
+        img(['petiperunggu', 'petiperak', 'petiemas'][n]) +
+        reward(...prize) +
+        '</div>' +
+        btn('quest:' + periodKey, 'Kembali ke misi', 'gold full'),
+      'compact',
+    );
+    sound.landmark();
+  } else toast('+' + fmt(prize[0]) + ' koin dan +' + prize[1] + ' berlian');
+  burst($('.panel'));
+}
+function claimGift() {
+  if (P.gift === today()) return;
+  P.gift = today();
+  P.coins += 1500;
+  P.gems += 30;
+  Progress.add(P, { visits: 1 });
   save();
   renderHome();
   sound.win();
-  if (id) missionList();
-  else closePanel();
-  toast('+' + fmt(c) + ' koin dan +' + g + ' berlian');
-  burst(id ? $('.panel') : $('.stand'));
+  closePanel();
+  toast('+1.500 koin dan +30 berlian');
+  burst($('.stand'));
 }
 let selectedShop = 'chars',
   selectedItem,
@@ -388,7 +522,14 @@ function collection(type, focus) {
     isSel = active(o.id);
   let foot = '';
   if (!level) {
-    if (hero || dice)
+    if (o.rar === 'EX')
+      foot = btn(
+        'drawType:season',
+        o.season === Data.season().idx ? 'Gacha musiman' : 'Musim berikutnya',
+        'gold full',
+        o.season !== Data.season().idx,
+      );
+    else if (hero || dice)
       foot =
         '<div class="row prices">' +
         ['coins', 'gems']
@@ -406,7 +547,7 @@ function collection(type, focus) {
     hero ? 'Karakter' : dice ? 'Dadu' : 'Jimat',
     '<div class="catalogTop">' +
       (dice
-        ? '<b>' + P.ownedDice.length + ' / 5 dadu</b>'
+        ? '<b>' + P.ownedDice.length + ' / ' + Data.dice.length + ' dadu</b>'
         : btn('drawType:' + type, img('gacha') + ' Gacha', 'small')) +
       wallet() +
       '</div>' +
@@ -509,22 +650,48 @@ function poor(cur) {
 }
 function summon(type = drawType) {
   drawType = type;
-  const chars = type === 'chars';
+  const chars = type === 'chars',
+    season = type === 'season',
+    event = Data.season(),
+    odds = season ? Data.specialRates : Data.rates;
+  const pity = P.pity?.key === event.key ? P.pity.count : 0;
   pop(
     'draw',
-    'Gacha Pusaka',
-    '<div class="catalogTop">' +
-      seg(['chars', 'pendants'], type, 'drawType', (x) => (x === 'chars' ? 'Karakter' : 'Jimat')) +
+    season ? event.name : 'Gacha Pusaka',
+    '<div class="catalogTop summonTop">' +
+      seg(
+        ['chars', 'pendants', 'season'],
+        type,
+        'drawType',
+        (x) => ({ chars: 'Karakter', pendants: 'Jimat', season: 'Musiman' })[x],
+      ) +
       wallet() +
       '</div>' +
       '<div class="banner" style="--bg:url(&quot;' +
-      art('night') +
+      art(season ? event.map.art : 'night') +
       '&quot;)">' +
       particles(25) +
-      img(chars ? 'barong' : 'cincin_garuda', 'ally') +
-      img(chars ? 'hanoman' : 'mask', 'ally right') +
+      img(season ? event.hero : chars ? 'cindaku' : 'talawang', 'ally') +
+      img(season ? event.charm : chars ? 'jonggrang' : 'mask', 'ally right') +
       img('gacha', 'treasure') +
       '</div>' +
+      (season
+        ? '<div class="seasonPrize"><b>' +
+          badge('EX') +
+          ' ' +
+          Data.hero[event.hero].name +
+          ' · ' +
+          Data.charm[event.charm].name +
+          ' · ' +
+          event.map.name +
+          '</b><small>Berakhir ' +
+          endTime(event.ends) +
+          ' · EX dijamin dalam ' +
+          (30 - pity) +
+          ' tarikan</small><progress value="' +
+          pity +
+          '" max="30"></progress></div>'
+        : '') +
       '<div class="row moneySelect"><span>Bayar dengan</span>' +
       seg(['coins', 'gems'], currency, 'currency', (x) => (x === 'coins' ? 'Koin' : 'Berlian')) +
       '</div>' +
@@ -534,11 +701,11 @@ function summon(type = drawType) {
           action(
             'pull:' + n,
             '<small>' +
-              { 1: 'Satu tarikan', 5: 'Min. 1 SR+', 10: 'Min. 1 SSR' }[n] +
+              { 1: 'Satu tarikan', 5: 'Min. 1 SR+', 10: 'Min. 1 SSR+' }[n] +
               '</small><strong>Gacha ×' +
               n +
-              '</strong><span>SSR ' +
-              Data.rates[n][2] +
+              '</strong><span>' +
+              (season ? 'EX ' + odds[n][4] : 'UR ' + odds[n][3]) +
               '%</span><div>' +
               img(currency) +
               fmt(Data.price(type, currency, n)) +
@@ -555,21 +722,29 @@ function summon(type = drawType) {
             '<p>×' +
             n +
             ' &nbsp; ' +
-            Data.rates[n].map((v, i) => ['R', 'SR', 'SSR'][i] + ' ' + v + '%').join(' · ') +
+            odds[n].map((v, i) => Data.levels[i] + ' ' + v + '%').join(' · ') +
             '</p>',
         )
         .join('') +
-      '<p>Peluang berlaku per tarikan. Jika jaminan belum tercapai, hasil terakhir menjadi SR atau lebih tinggi untuk ×5 dan SSR untuk ×10. Setiap item dalam tingkat yang sama punya peluang setara. Duplikat menaikkan tingkat sampai 3, lalu ditukar dengan ' +
-      (chars ? '500' : '300') +
-      ' koin. Semua mata uang diperoleh di game.</p></details>',
+      '<p>Peluang per tarikan sebelum jaminan. Jika belum tercapai, hasil terakhir dinaikkan ke SR untuk ×5 atau SSR untuk ×10. ' +
+      (season
+        ? 'Hasil EX diundi merata antara tiga hadiah di atas. Tarikan ke-30 tanpa EX pasti memberikan EX. Penghitung dimulai lagi saat mendapat EX atau musim berganti pada awal bulan WIB. Hasil biasa memiliki peluang sama untuk jenis karakter atau jimat. '
+        : '') +
+      'Setiap item dalam jenis dan tingkat yang sama punya peluang setara. Duplikat meningkatkan level hingga 3. Selebihnya mendapat 500 koin untuk karakter, 300 untuk jimat. Duplikat peta mendapat 2.500 koin.</p></details>',
     'gachaPanel',
   );
+  if (season) panel.dataset.season = event.key;
 }
 function pull(n) {
   if (drawing || panel.dataset.page !== 'draw') return;
+  if (drawType === 'season' && panel.dataset.season !== Data.season().key) {
+    summon('season');
+    return toast('Musim berganti. Lihat hadiah baru sebelum menarik.');
+  }
   const results = Data.draw(P, drawType, currency, n);
   if (!results.length) return poor(currency);
   P.draws += n;
+  Progress.add(P, { draws: n });
   P.lastPull = { type: drawType, results };
   save();
   renderHome();
@@ -599,11 +774,13 @@ function showPull(skip) {
   save();
   const items = results
     .map((r, i) => {
-      const item = chars ? Data.hero[r.id] : Data.charm[r.id];
+      const kind = r.kind || drawType,
+        chars = kind === 'chars';
+      const item = chars ? Data.hero[r.id] : kind === 'maps' ? mapInfo(r.id) : Data.charm[r.id];
       return action(
-        'prize:' + r.id,
+        'prize:' + kind + ':' + r.id,
         '<div class="prizeArt">' +
-          (chars ? img(item.id) : picItem(item.id)) +
+          (kind === 'maps' ? img(item.art, 'mapPrize') : chars ? img(item.id) : picItem(item.id)) +
           '</div>' +
           badge(r.rar) +
           '<b>' +

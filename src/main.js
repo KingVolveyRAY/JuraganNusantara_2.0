@@ -1,6 +1,7 @@
 'use strict';
 function dismiss() {
   if (drawing) return showPull(true);
+  if (panel.dataset.page === 'searching') return League.cancel();
   if (panel.dataset.page === 'room') rooms.leave();
   closePanel();
   paused = false;
@@ -61,6 +62,16 @@ function handle(code) {
       return;
     case 'help':
       return rules();
+    case 'sync':
+      return League.action(b);
+    case 'league':
+      return League.action(b || 'hub');
+    case 'pilot':
+      return League.pilot(b);
+    case 'quest':
+      return missionList(b);
+    case 'chest':
+      return takeQuest(n, 'boxes');
     case 'missions':
     case 'earn':
       return missionList();
@@ -69,7 +80,7 @@ function handle(code) {
     case 'gift':
       return claimGift();
     case 'claim':
-      return claimGift(b);
+      return takeQuest(n, 'goals');
     case 'next':
     case 'prev':
       return cycleHero(a === 'next' ? 1 : -1);
@@ -97,15 +108,13 @@ function handle(code) {
     case 'skipGacha':
       return showPull(true);
     case 'prize':
-      return collection(drawType, b);
+      return b === 'maps' ? maps() : collection(b, code.split(':')[2]);
     case 'maps':
       return maps();
     case 'map':
-      P.activeTheme = b;
-      save();
-      closePanel();
-      renderHome();
-      return;
+      return chooseMap(b);
+    case 'buyMap':
+      return chooseMap(b, code.split(':')[2]);
     case 'mode':
       return mode();
     case 'modeSet':
@@ -121,6 +130,7 @@ function handle(code) {
     case 'saveMode':
       closePanel();
       if (P.mode === 'online') return rooms.open();
+      if (P.mode === 'ranked') return League.action('hub');
       return;
     case 'friend': {
       const ids = Data.characters.filter((h) => P.ownedChars[h.id]).map((h) => h.id);
@@ -236,6 +246,7 @@ window.addEventListener('pagehide', () => {
 soundPrefs();
 renderHome();
 intro().then(() => {
+  League.start();
   if (P.lastPull?.results?.length) {
     drawing = P.lastPull.results;
     drawType = P.lastPull.type;

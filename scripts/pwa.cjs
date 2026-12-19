@@ -16,6 +16,15 @@ async function test() {
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
     const url = process.env.GAME_URL || 'http://127.0.0.1:3000/';
+    await page.addInitScript(() => {
+      const BrowserAudio = Audio;
+      window.Audio = class extends BrowserAudio {
+        constructor(...args) {
+          super(...args);
+          window.musicTest = this;
+        }
+      };
+    });
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#loading .mascot');
     await page.waitForFunction(() => document.getElementById('loading').hidden);
@@ -41,6 +50,14 @@ async function test() {
     await page.waitForFunction(() => loading.hidden);
     await page.locator('[data-do="start"]').first().click();
     await page.waitForSelector('#loading .mascot');
+    await page.waitForFunction(() => window.musicTest.currentTime > 0.1);
+    assert.equal(Math.round(await page.evaluate(() => musicTest.duration)), 108);
+    const clip = await page.evaluate(async () => {
+      const r = await fetch('/assets/layar.mp3', { headers: { Range: 'bytes=5-20' } });
+      return [r.status, (await r.arrayBuffer()).byteLength];
+    });
+    assert.deepEqual(clip, [206, 16]);
+    console.log('PASS musik luring · 108 detik · HTTP Range 206');
     await page.locator('.orderCard').first().click();
     await page.waitForFunction(() => game?.seq >= 1);
     assert.deepEqual(errors, []);

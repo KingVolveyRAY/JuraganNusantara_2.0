@@ -12,6 +12,14 @@ const Engine = ((D) => {
     terbang: ['Terbang', 'Langsung menuju petak yang dipilih. Sekali per laga.'],
   };
   const classes = {
+    lutung: 'terbang',
+    jonggrang: 'saham',
+    cindaku: 'pesta',
+    burung: 'tameng',
+    biwar: 'arah',
+    rangda: 'pesta',
+    keong: 'tameng',
+    basuki: 'arus',
     gatotkaca: 'arah',
     garuda: 'arus',
     kancil: 'tameng',
@@ -65,7 +73,11 @@ const Engine = ((D) => {
         bot,
         dice,
         items,
-        cash: D.cash + (hero === 'buto' ? 120000 : hero === 'pitung' ? 100000 : 0) + (star - 1) * 50000,
+        cash:
+          D.cash +
+          (hero === 'burung' ? 250000 : 0) +
+          (hero === 'buto' ? 120000 : hero === 'pitung' ? 100000 : 0) +
+          (star - 1) * 50000,
         pos: 0,
         lap: 0,
         out: false,
@@ -113,7 +125,7 @@ const Engine = ((D) => {
       return this.tiles[this.p.pos];
     }
     get dragon() {
-      return this.round % (this.map === 'malam' ? 2 : 3) === 0;
+      return this.map === 'kayangan' || this.round % (this.map === 'malam' ? 2 : 3) === 0;
     }
     event(type, text = '', extra = {}) {
       this.queue.push({ type, text, p: this.active, pos: this.p.pos, ...extra });
@@ -165,6 +177,8 @@ const Engine = ((D) => {
             (this.mono(o.id, t.group) ? 2 : 1) *
             (o.hero === 'garuda' ? 1.15 : 1);
       if (o.hero === 'kunti' && t.type === 'city') r += 70000;
+      if (o.hero === 'cindaku' && t.type === 'city') r *= 1.25;
+      if (p) r *= 1 - this.item('talawang', p);
       if (p?.hero === 'kancil') r *= [0.85, 0.8, 0.75][p.star - 1];
       if (p?.hero === 'pitung' && p.cash < 600000) r *= 0.5;
       return k(r * t.mult);
@@ -180,6 +194,7 @@ const Engine = ((D) => {
       for (let lv = cur + 1; lv <= max; lv++) {
         let m = p.hero === 'buto' ? [0.8, 0.76, 0.72][p.star - 1] : 1;
         if ((p.hero === 'mandalika' && t.type === 'tourism') || (p.hero === 'malin' && lv === 3)) m *= 0.5;
+        if (p.hero === 'jonggrang') m *= 0.75;
         if (p.hero === 'beji' && cur >= 0) m *= 0.7;
         cost += k(t.cost * [1, 0.55, 0.75, 1.15][lv] * m);
         const before = t.owner;
@@ -210,7 +225,12 @@ const Engine = ((D) => {
       } else if (phase === 'roll' && cmd === 'dragon' && this.dragon && p.lastDragon !== this.round) {
         p.lastDragon = this.round;
         this.power('Naga laut', 'Peti harta ditemukan!');
-        this.money((this.map === 'malam' ? 100000 : 75000) * (p.hero === 'komo' ? 2 : 1));
+        p.dragons = (p.dragons || 0) + 1;
+        this.money(
+          (this.map === 'kayangan' ? 60000 : this.map === 'malam' ? 100000 : 75000) *
+            (p.hero === 'komo' ? 2 : 1) +
+            (p.hero === 'biwar' ? 200000 : 0),
+        );
       } else if (
         phase === 'roll' &&
         cmd === 'power' &&
@@ -220,6 +240,7 @@ const Engine = ((D) => {
         !p.target &&
         !p.jail
       ) {
+        p.skills = (p.skills || 0) + 1;
         const a = skill(p.hero);
         this.power(a.name, a.desc);
         p.cooldown = a.id === 'terbang' ? 999 : 3;
@@ -253,6 +274,9 @@ const Engine = ((D) => {
         t.level = b.lv;
         p.builds++;
         this.event('build', t.name + ' · ' + (t.level === 3 ? t.lmName : b.title));
+        if (p.hero === 'keong') this.money(80000, p, 'Cahaya Cangkang');
+        if (this.map === 'istana') this.money(35000, p, 'Istana Keong Mas');
+        if (p.items.cangkang) this.money(this.item('cangkang'), p, 'Cangkang Surya');
         if (p.hero === 'timun') {
           this.power('Benih Emas', 'Hasil panen');
           this.money(45000);
@@ -333,7 +357,7 @@ const Engine = ((D) => {
           : Math.min(
               0.95,
               (p.hero === 'garuda' ? 0.8 : 0.65) +
-                ({ mendung: 0.08, majapahit: 0.14, pusaka: 0.1 }[skin] || 0),
+                ({ mendung: 0.08, majapahit: 0.14, pusaka: 0.1, macan: 0.18, singa: 0.12 }[skin] || 0),
             );
       const aim = p.target ? [p.target, p.target] : zone >= 0 && this.rng() < acc ? ranges[zone] : null;
       let [d1, d2] = pair(aim, oe, this.rng);
@@ -359,6 +383,16 @@ const Engine = ((D) => {
         steps,
         skin,
       });
+      if (
+        (skin === 'macan' && double) ||
+        (skin === 'komodo' && steps >= 8) ||
+        (skin === 'singa' && steps % 2 === 1)
+      ) {
+        this.power(D.die[skin].name, 'Berkah dadu');
+        this.money({ macan: 90000, komodo: 65000, singa: 50000 }[skin]);
+      }
+      if (p.hero === 'basuki') this.money(steps * 12000, p, 'Sang Penjaga');
+      if (p.items.sisik) this.money(steps * this.item('sisik'), p, 'Mustika Basuki');
       if (boost) this.power(boost, 'Dadu kembar!');
       if (plus) this.power('Keris Pusaka', 'Bonus satu langkah');
       if (p.tide) {
@@ -405,6 +439,7 @@ const Engine = ((D) => {
         p.lap++;
         if (p.hero === 'barong') p.protection = true;
         let pay = D.salary + (this.map === 'pagi' ? 50000 : 0);
+        if (p.hero === 'lutung') pay += 180000;
         if (p.hero === 'kancil') pay = k(pay * 1.12);
         if (p.hero === 'saweri') {
           pay += 150000;
@@ -484,7 +519,10 @@ const Engine = ((D) => {
         c = D.cards.find((x) => x.id === this.fate);
       this.event('notice', c.title);
       if (p.hero === 'cindelaras') this.money(110000, p, 'Kokok Fajar');
-      if (!c.good && (this.proc('barong') || (p.hero === 'nyai' && this.rng() < 0.32))) {
+      if (
+        !c.good &&
+        (p.hero === 'rangda' || this.proc('barong') || (p.hero === 'nyai' && this.rng() < 0.32))
+      ) {
         this.power('Pelindung', 'Kartu buruk ditangkis');
         return this.finish();
       }

@@ -1,6 +1,6 @@
 {
   "name": "juragan-nusantara-pusaka",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "description": "Permainan papan 2–4 pemain berlatar legenda Nusantara.",
   "scripts": {
@@ -8,7 +8,8 @@
     "test": "node --test tests/*.test.cjs",
     "build": "node scripts/build.cjs && node pack.cjs",
     "test:online": "node scripts/online.cjs",
-    "test:pwa": "node scripts/pwa.cjs"
+    "test:pwa": "node scripts/pwa.cjs",
+    "test:league": "node scripts/league.cjs"
   },
   "engines": {
     "node": "24.x"
@@ -21,6 +22,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "playwright-core": "^1.66.1"
   }
 }

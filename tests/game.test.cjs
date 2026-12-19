@@ -31,7 +31,7 @@ test('Gacha menaikkan peluang, memenuhi jaminan, dan menolak pembelian tanpa dan
   assert.equal(D.draw(p, 'chars', 'gems', 10).length, 0);
   assert.deepEqual(
     [1, 5, 10].map((n) => D.rates[n][2]),
-    [5, 8, 12],
+    [6, 10, 15],
   );
   for (const type of ['pendants', 'chars'])
     for (const n of [1, 5, 10]) {
@@ -126,7 +126,7 @@ test('Server menyembunyikan nomor kartu dan menolak langkah di luar giliran', ()
   handle({ ...r, action: 'leave' });
   handle({ ...q, action: 'leave' });
 });
-test('300 laga lengkap, 19 karakter, 3 peta dan 2–4 pemain', () => {
+test('300 laga lengkap, 27 karakter, 5 peta dan 2–4 pemain', () => {
   const rng = random(756);
   for (let n = 0; n < 300; n++) {
     const seats = D.shuffle(D.characters, rng)
@@ -143,7 +143,7 @@ test('300 laga lengkap, 19 karakter, 3 peta dan 2–4 pemain', () => {
             .map((x) => [x.id, 1 + (n % 3)]),
         ),
       }));
-    const g = new Game(seats, D.maps[n % 3].id, 25, rng);
+    const g = new Game(seats, D.maps[n % D.maps.length].id, 25, rng);
     while (g.phase !== 'end') {
       const a = g.auto();
       assert.ok(g.act(...a));
@@ -185,4 +185,49 @@ test('Token lama tak dapat mengambil alih kursi setelah pemilik keluar', () => {
   assert.equal(handle({ ...b, action: 'poll' }).seat, 0);
   assert.throws(() => handle({ ...a, action: 'poll' }), /berakhir/);
   handle({ ...b, action: 'leave' });
+});
+
+test('Dadu UR memberi bonus sesuai hasil yang dikirim ke animasi', () => {
+  for (const [skin, sum, bonus] of [
+    ['macan', 2, 90000],
+    ['komodo', 8, 65000],
+    ['singa', 5, 50000],
+  ]) {
+    const g = make();
+    g.p.dice = skin;
+    g.p.target = sum;
+    const events = g.act('roll', { zone: -1, oe: null });
+    const face = events.find((e) => e.type === 'dice');
+    assert.equal(face.skin, skin);
+    assert.equal(face.d1 + face.d2, sum);
+    assert.ok(events.some((e) => e.type === 'power' && e.title === D.die[skin].name));
+    assert.ok(events.some((e) => e.type === 'money' && e.n === bonus));
+  }
+});
+
+test('Keong Mas, Cangkang Surya dan Istana Keong Mas memberi tiga bonus pembangunan', () => {
+  const g = make();
+  g.map = 'istana';
+  g.p.hero = 'keong';
+  g.p.items.cangkang = 2;
+  g.p.pos = g.tiles.find((t) => t.type === 'city').id;
+  g.phase = 'build';
+  const events = g.act('build', 0);
+  assert.deepEqual(
+    events.filter((e) => e.type === 'money' && e.n > 0).map((e) => e.n),
+    [80000, 35000, 60000],
+  );
+});
+test('Kayangan Basuki hadir setiap ronde, Mustika dan Naga Basuki memberi bonus langkah', () => {
+  const g = make();
+  g.map = 'kayangan';
+  g.p.hero = 'basuki';
+  g.p.items.sisik = 3;
+  assert.ok(g.dragon);
+  assert.ok(g.act('dragon').some((e) => e.n === 60000));
+  assert.equal(g.act('dragon'), null);
+  g.p.target = 4;
+  const events = g.act('roll', { zone: -1, oe: null });
+  assert.ok(events.some((e) => e.n === 48000));
+  assert.ok(events.some((e) => e.n === 72000));
 });

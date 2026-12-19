@@ -24,5 +24,30 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   const path = url.pathname === '/' ? '/index.html' : url.pathname;
   if (!allowed.has(path)) return;
-  event.respondWith(caches.open(CACHE).then(async (cache) => (await cache.match(path)) || fetch(req)));
+  event.respondWith(serveFile(path, req));
 });
+
+// Safari meminta potongan kecil sebelum memutar musik. Ambil dari berkas utuh yang disimpan saat instalasi.
+async function serveFile(path, req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(path);
+  if (!hit) return fetch(req);
+  const range = req.headers.get('Range');
+  if (!range || !path.endsWith('.mp3')) return hit;
+  const part = /^bytes=(\d*)-(\d*)$/i.exec(range);
+  if (!part || (!part[1] && !part[2])) return hit;
+  const blob = await hit.blob();
+  const size = blob.size;
+  const from = part[1] ? Number(part[1]) : Math.max(0, size - Number(part[2]));
+  const to = part[1] && part[2] ? Math.min(Number(part[2]), size - 1) : size - 1;
+  if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  return new Response(blob.slice(from, to + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      'Content-Range': 'bytes ' + from + '-' + to + '/' + size,
+      'Content-Length': String(to - from + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}

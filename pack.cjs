@@ -10,6 +10,7 @@ for (const file of fs.readdirSync(path.join(__dirname, 'assets'))) {
 }
 const preload = `<script>
 window.PACK=Object.create(null);
+window.JN_TRACK='data:audio/mpeg;base64,${bytes('assets/layar.mp3').toString('base64')}';
 for(const [name,src] of Object.entries(${JSON.stringify(assets)})){
  const data=Uint8Array.from(atob(src),c=>c.charCodeAt(0));
  window.PACK[name]=URL.createObjectURL(new Blob([data],{type:'image/webp'}));

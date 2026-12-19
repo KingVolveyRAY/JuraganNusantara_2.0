@@ -40,6 +40,7 @@ function startGame(fresh = false) {
     const { mode, state } = P.resume;
     return enterGame(Engine.Game.restore(state), mode);
   }
+  if (P.mode === 'ranked') return League.action('hub');
   if (P.mode === 'online') return rooms.open();
   const bots = Data.shuffle(Data.characters.filter((x) => x.id !== P.selectedChar));
   const seats = [human()];
@@ -98,7 +99,8 @@ function leaveGame() {
   cancelGauge();
   paused = false;
   busy = false;
-  if (online) rooms.leave();
+  if (online?.ranked) League.stop();
+  else if (online) rooms.leave();
   closePanel();
   loading.hidden = true;
   shroud.hidden = true;
@@ -134,11 +136,17 @@ function pauseMenu() {
       btn('help', icon('help') + ' Aturan') +
       '</div>' +
       '<p class="hint">' +
-      (online
-        ? 'Laga online tetap berjalan. Jika keluar, bot akan menggantikanmu.'
-        : 'Laga otomatis tersimpan di perangkat ini.') +
+      (online?.ranked
+        ? 'Waktu tetap berjalan. Keluar dari duel berarti menyerah.'
+        : online
+          ? 'Laga online tetap berjalan. Jika keluar, bot akan menggantikanmu.'
+          : 'Laga otomatis tersimpan di perangkat ini.') +
       '</p>' +
-      btn('leave', icon('home') + (online ? 'Keluar dari ruang' : 'Simpan dan ke lobi'), 'full') +
+      btn(
+        online?.ranked ? 'league:forfeit' : 'leave',
+        icon('home') + (online?.ranked ? 'Menyerah' : online ? 'Keluar dari ruang' : 'Simpan dan ke lobi'),
+        'full',
+      ) +
       (!online
         ? '<div class="center" style="margin-top:1.2em">' +
           action('surrender', 'Hentikan pertandingan', 'dangerText') +
@@ -514,7 +522,12 @@ function controls() {
         '<div class="gauge">' +
         Engine.ranges.map(([a, b]) => '<span>' + a + '–' + b + '</span>').join('') +
         '<i></i></div>' +
-        action('roll', img('dice') + 'Lempar dadu', 'throw', 'Lempar dadu') +
+        action(
+          'roll',
+          img(Data.die[p.dice].rar === 'UR' ? p.dice : 'dice') + 'Lempar dadu',
+          'throw',
+          'Lempar dadu',
+        ) +
         '<div class="rollTip">' +
         (p.jail
           ? 'Cari dadu kembar untuk bebas'
@@ -733,7 +746,8 @@ async function sendAction(cmd, val, auto = false) {
   cancelGauge();
   busy = true;
   if (online) {
-    await rooms.move(cmd, val);
+    if (online.ranked) await League.move(cmd, val);
+    else await rooms.move(cmd, val);
     return;
   }
   const events = game.act(cmd, val);
@@ -912,6 +926,95 @@ async function hop(e, speed, token) {
   sprite.src = art(hero);
   pawn.classList.remove('moving');
 }
+// Geometri bidang atas mengikuti perspektif tiap figur. Mata dadu diisi dari hasil server.
+function animalResult(id, n, idx) {
+  const [w, h, path, cx, cy, dx, dy, ax, ay, base, shade, pip] = {
+    macan: [
+      388,
+      355,
+      'M52 72 Q27 44 88 26 Q120 12 190 8 Q241 5 265 24 L308 62 Q329 84 281 91 L155 115 Q131 119 109 107Z',
+      185,
+      59,
+      54,
+      -9,
+      26,
+      23,
+      '#ffcb41',
+      '#ed780c',
+      '#371708',
+    ],
+    komodo: [
+      384,
+      350,
+      'M47 55 Q44 40 80 26 L158 9 Q217 2 248 17 L298 50 Q313 69 291 79 L174 108 Q142 117 118 105 L56 70Z',
+      171,
+      55,
+      55,
+      -10,
+      27,
+      21,
+      '#14b97b',
+      '#036335',
+      '#ffce50',
+    ],
+    singa: [
+      391,
+      351,
+      'M39 59 Q31 42 71 26 L159 10 Q206 0 241 16 L289 44 Q296 56 274 63 L218 68 L178 95 Q159 105 124 98 L56 69Z',
+      158,
+      52,
+      50,
+      -10,
+      24,
+      18,
+      '#fffce3',
+      '#ffce8f',
+      '#c61a13',
+    ],
+  }[id];
+  const dots = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][n];
+  const mark = 'mark' + idx;
+  const mask =
+    '<svg viewBox="0 0 ' +
+    w +
+    ' ' +
+    h +
+    '"><defs><linearGradient x2="0%" y2="100%" id="' +
+    mark +
+    '"><stop stop-color="' +
+    base +
+    '"/><stop offset="100%" stop-color="' +
+    shade +
+    '"/></linearGradient></defs><path d="' +
+    path +
+    '" fill="url(#' +
+    mark +
+    ')" stroke="#f0b54b" stroke-width="3"/>' +
+    dots
+      .map((v) => {
+        const a = (v % 3) - 1,
+          b = Math.floor(v / 3) - 1,
+          x = cx + dx * a + ax * b,
+          y = cy + dy * a + ay * b;
+        return (
+          '<ellipse cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" rx="14" ry="8" fill="' +
+          pip +
+          '" stroke="#70320f" stroke-width="2"/><ellipse cx="' +
+          (x - 3) +
+          '" cy="' +
+          (y - 3) +
+          '" rx="6" ry="2.5" fill="#fffb"/>'
+        );
+      })
+      .join('') +
+    '</svg>';
+  return '<div class="landedDie" aria-label="' + n + '">' + img(id) + mask + '</div>';
+}
+
 async function rollFx(e, stage, speed) {
   const skin = e.skin,
     theme = Data.die[skin];
@@ -925,6 +1028,9 @@ async function rollFx(e, stage, speed) {
     'rotateY(180deg)',
   ];
   const palette = {
+    macan: ['#ffa330', '#fff090', '#d73e13'],
+    komodo: ['#11fcbf', '#d3f875', '#0eb77d'],
+    singa: ['#ff4939', '#ffdc78', '#fff7da'],
     jati: ['#e3ae69', '#fff', '#995329'],
     mendung: ['#9be5ff', '#fafbff', '#4f82ec'],
     zamrud: ['#4fffbe', '#08ced7', '#b8ffc7'],
@@ -949,10 +1055,22 @@ async function rollFx(e, stage, speed) {
     '</div></div>';
   sound.dice();
   const boxes = $$('.cast .cube', stage);
-  const duration = speed(730);
+  const special = theme.rar === 'UR';
+  if (special)
+    boxes.forEach((cube, i) => {
+      cube.classList.add('beast3d');
+      const sides = Array.from(cube.children),
+        n = (i ? e.d2 : e.d1) - 1;
+      // Mata yang benar menghadap ke atas sebelum figur mendarat.
+      [sides[2].innerHTML, sides[n].innerHTML] = [sides[n].innerHTML, sides[2].innerHTML];
+      sides[0].innerHTML = img(skin, 'sigil');
+    });
+  const duration = speed(special ? 920 : 730);
   boxes.forEach((cube, i) => {
     const direction = i === 1 ? -1 : 1;
-    const final = 'rotateX(-10deg) rotateY(' + direction * 13 + 'deg) ' + rot[i ? e.d2 : e.d1];
+    const final = special
+      ? 'rotateX(-25deg) rotateY(26deg)'
+      : 'rotateX(-10deg) rotateY(' + direction * 13 + 'deg) ' + rot[i ? e.d2 : e.d1];
     cube.animate(
       [
         { transform: 'translate3d(' + direction * 180 + '%,-70%,20px) rotateX(0deg) rotateY(0deg)' },
@@ -970,10 +1088,16 @@ async function rollFx(e, stage, speed) {
   if (!stage.isConnected) return;
   if (e.d1 === e.d2) sound.double();
   else sound.hop();
+  if (special)
+    boxes.forEach((cube, i) => {
+      const value = i ? e.d2 : e.d1;
+      cube.parentElement.innerHTML = animalResult(skin, value, i);
+    });
   const sum = $('.sum', stage);
+  if (special && sum) sum.textContent = e.d1 + ' + ' + e.d2 + ' · ' + sum.textContent;
   if (sum) sum.classList.add('shown');
   burst(stage, 29, palette);
-  await need(speed(660));
+  await need(speed(special ? 1180 : 660));
   stage.innerHTML = '';
 }
 function bindRoll() {
@@ -1035,6 +1159,15 @@ function finishScreen() {
   if (!game.paid) {
     game.paid = true;
     if (!online) P.resume = null;
+    Progress.add(P, {
+      played: 1,
+      builds: p.builds,
+      rolls: p.rolls,
+      skills: p.skills || 0,
+      laps: p.lap,
+      dragons: p.dragons || 0,
+      wins: rank === 0 ? 1 : 0,
+    });
     P.played++;
     P.builds += p.builds;
     P.xp += rank === 0 ? 250 : 100;
@@ -1070,6 +1203,9 @@ function finishScreen() {
           '</span></div>',
       )
       .join('') +
+    (online?.ranked
+      ? '<p class="rankResult">Ranked · ' + (online.delta > 0 ? '+' : '') + online.delta + ' poin liga</p>'
+      : '') +
     '<div class="row rewards">Hadiahmu ' +
     reward(prizeCoin[rank], prizeGem[rank]) +
     '</div><div class="row">' +

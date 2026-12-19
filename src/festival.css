@@ -1,0 +1,400 @@
+/* Liga, hadiah berjangka dan koleksi musim. */
+#home .bank {
+  top: 15.2%;
+  height: 64%;
+  gap: 0.45em;
+}
+#home .menuBtn {
+  height: 23%;
+  max-width: 15dvh;
+}
+.menuBtn[data-do='league'] span {
+  background: linear-gradient(#b74924, #7b203a);
+}
+.menuBtn[data-do='draw'] span {
+  background: linear-gradient(#7730b1, #481868);
+}
+.menuBtn img {
+  height: 79%;
+}
+@media (max-aspect-ratio: 1/1) {
+  #home .bank {
+    top: 22.5%;
+    height: 43%;
+    gap: 0.32em;
+  }
+  #home .menuBtn {
+    height: 23%;
+  }
+  #home .menuBtn span {
+    font-size: min(2.8vw, 1.8dvh);
+    min-height: 1.5em;
+  }
+  #home .menuBtn img {
+    bottom: 20%;
+  }
+}
+@media (max-aspect-ratio: 0.59) {
+  #home .bank {
+    top: 23.5%;
+    height: 41%;
+  }
+}
+.rar.UR {
+  background: linear-gradient(#ff8899, #d71749 62%, #871637);
+  border-color: #ffe99a;
+  text-shadow: 0 1px 2px #691228;
+}
+.rar.EX {
+  background: linear-gradient(135deg, #0b8589, #1578bd 44%, #9c40de 80%);
+  border-color: #7fffea;
+  box-shadow:
+    0 0 8px #79ffe2aa,
+    inset 0 1px 2px #fffe;
+}
+.item.UR,
+.prize.UR {
+  background: radial-gradient(ellipse at top, #ffc86a, #b21945 75%);
+  border-color: #ffa273;
+}
+.item.EX,
+.prize.EX {
+  background: radial-gradient(ellipse at top, #0bfae0, #2959a2 55%, #6c1c85);
+  border-color: #8dffe5;
+}
+.mapEntry strong,
+.seasonPrize b,
+.questHead b,
+.rankResult {
+  color: var(--gold);
+}
+.mapEntry strong {
+  font-size: 0.86em;
+}
+.mapEntry div {
+  width: 100%;
+}
+.mapEntry .rar {
+  float: right;
+  margin-left: 0.2em;
+  font-size: 0.8em;
+}
+.mapEntry h3 {
+  font-size: 1.06em;
+}
+.mapEntry > img {
+  max-height: 17dvh;
+  aspect-ratio: 1.9;
+}
+.mapDetail {
+  width: 100%;
+  max-height: 28dvh;
+  object-fit: cover;
+  border-radius: 0.85em;
+}
+.mapPrize {
+  border-radius: 8px;
+  object-fit: cover;
+}
+.seasonPrize {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+  margin-top: 0.75em;
+}
+.seasonPrize small,
+.questHead small,
+.leagueRow small {
+  color: #c6edea;
+}
+progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #001e33;
+  accent-color: #20d9b5;
+}
+progress::-webkit-progress-bar {
+  background: #001e33;
+}
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #04b39e, #55ffdb);
+  border-radius: 10px;
+}
+.questTabs > .seg {
+  width: 100%;
+  display: flex;
+}
+.questTabs .seg button {
+  flex: 1;
+}
+.questHead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.8em 0 0.55em;
+  align-items: center;
+  gap: 6px;
+}
+.chests {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5em;
+  margin-bottom: 0.62em;
+}
+.chest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  border: 1.5px solid #5c89a9;
+  border-radius: 0.86em;
+  background: linear-gradient(160deg, #307094, #082c4c);
+  padding: 0.52em 0.16em 0.58em;
+  box-shadow: var(--bevel);
+  min-width: 0;
+}
+.chest img:first-child {
+  max-width: 90%;
+  height: min(9dvh, 77px);
+  filter: drop-shadow(0 3px 4px #011421aa);
+}
+.chest.ready {
+  background: linear-gradient(165deg, #cf7833, #572742);
+  border-color: var(--gold);
+}
+.chest.ready > img {
+  animation: float 1.6s ease-in-out infinite;
+}
+.chest:disabled {
+  opacity: 0.79;
+}
+.chest .loot,
+.task .loot {
+  font-size: 0.8em;
+  gap: 0.3em;
+}
+.chest .loot img,
+.chest .loot img:first-child {
+  width: 1.22em;
+  height: 1.22em;
+}
+.task > div {
+  flex: 1;
+}
+.task h3 {
+  font-family: Nunito, sans-serif;
+  font-weight: 900;
+  font-size: 1em;
+}
+.task progress {
+  margin: 0.45em 0;
+}
+.task .btn {
+  min-width: 6.3em;
+}
+.account .btn.full,
+.syncButton {
+  margin-top: 0.65em;
+}
+.account input.text {
+  width: 100%;
+  margin: 0.6em 0;
+}
+.rankHero {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  padding: 0.75em 1em;
+  border: 1px solid #f9d77d88;
+  background: radial-gradient(ellipse at 0 50%, #af6523aa, transparent 65%), #092c45;
+  border-radius: 1em;
+}
+.rankHero img {
+  width: 22%;
+  height: 5.6em;
+  filter: drop-shadow(0 4px 3px #120f18a6);
+}
+.rankHero small {
+  color: var(--gold);
+  font-size: 0.9em;
+}
+.rankHero h3 {
+  font-size: 1.6em;
+  color: var(--gold);
+}
+.draft {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4em;
+}
+.draft button {
+  border: 2px solid #69b8c977;
+  border-radius: 0.85em;
+  background: #052e4d;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  font-size: 0.8em;
+  padding: 0.55em 0.12em;
+}
+.draft .picked {
+  border-color: #ffcf62;
+  color: #ffe6a1;
+  background: #815121;
+}
+.draft .avatar {
+  width: 3.6em;
+  height: 3.6em;
+}
+.leagueRow small {
+  display: block;
+  font-size: 0.78em;
+}
+.leagueRow.mine {
+  background: #8a5b23;
+  border-radius: 0.6em;
+  padding: 0.52em;
+}
+.leagueRow > strong {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.leagueRow span {
+  color: var(--gold);
+}
+#turnClock {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  z-index: 18;
+  left: 50%;
+  top: 1dvh;
+  transform: translateX(-50%);
+  padding: 0.2em 0.9em;
+  background: #09263de8;
+  border: 1px solid #ffc65e;
+  color: #ffe89e;
+  border-radius: 4em;
+  font-size: 0.87em;
+}
+#shroud:not([hidden]) ~ #turnClock {
+  display: block;
+}
+.cast:is(.macan, .komodo, .singa) .diepic {
+  width: min(29cqw, 26cqh);
+  height: min(26cqw, 24cqh);
+  flex: none;
+  grid-template: 1fr / 1fr;
+}
+.cast .beast3d .side {
+  border-radius: 24%;
+  border-color: #efaf44;
+  box-shadow:
+    inset 0 0 0 0.033em #fff8ce,
+    0 0 0 2px #ac5817,
+    inset 0 0 0.2em #54340d;
+}
+.cast .beast3d {
+  --die: min(21cqw, 18cqh);
+}
+.cast .beast3d .side:first-child {
+  background: var(--edge);
+  filter: drop-shadow(0 2px 4px #1d1013aa);
+}
+.cast .side .sigil {
+  position: absolute;
+  top: -43%;
+  left: -55%;
+  width: 162%;
+  height: 155%;
+  max-width: none;
+  clip-path: polygon(
+    29% 49%,
+    32% 36%,
+    62% 30%,
+    71% 21%,
+    78% 27%,
+    94% 21%,
+    100% 38%,
+    100% 100%,
+    32% 100%,
+    28% 78%
+  );
+}
+.cast.singa .sigil {
+  clip-path: polygon(26% 46%, 46% 42%, 57% 17%, 100% 23%, 100% 100%, 28% 100%);
+}
+.cast.komodo .sigil {
+  clip-path: polygon(28% 57%, 43% 39%, 74% 26%, 100% 33%, 100% 100%, 27% 100%);
+}
+.cast .landedDie {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1.1;
+  display: grid;
+  place-items: center;
+}
+.cast .landedDie img,
+.landedDie svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.animalDie {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 4px #260f0f80);
+}
+.waiting > .animalDie {
+  width: 3.8em;
+  height: 3.8em;
+}
+.showArt.dice {
+  position: relative;
+}
+@media (max-width: 640px) {
+  .summonTop {
+    flex-wrap: wrap;
+    gap: 0.6em;
+    justify-content: center;
+  }
+  .summonTop > .seg {
+    width: 100%;
+    display: flex;
+  }
+  .summonTop > .seg button {
+    flex: 1;
+  }
+  .seasonPrize {
+    font-size: 0.92em;
+  }
+  .chest b {
+    font-size: 0.88em;
+  }
+  .chest .loot {
+    font-size: clamp(9px, 2.7vw, 12px);
+  }
+  .mapEntry > img {
+    width: 32%;
+    height: 100%;
+    min-height: 8.7em;
+    max-height: 14em;
+  }
+  .mapEntry div {
+    width: 68%;
+  }
+  .questHead small {
+    font-size: 0.74em;
+  }
+  .rankHero h3 {
+    font-size: 1.34em;
+  }
+  .draft button {
+    font-size: 0.76em;
+  }
+}

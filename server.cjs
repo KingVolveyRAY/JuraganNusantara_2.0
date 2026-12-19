@@ -4,9 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const room = require('./api/room.js');
 const health = require('./api/health.js');
+const league = require('./api/league.js');
 const types = {
   '.js': 'text/javascript',
   '.css': 'text/css',
+  '.mp3': 'audio/mpeg',
   '.webp': 'image/webp',
   '.png': 'image/png',
   '.woff2': 'font/woff2',
@@ -19,10 +21,11 @@ function serve(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (url === '/api/room') return room(req, res);
   if (url === '/api/health') return health(req, res);
+  if (url === '/api/league') return league(req, res);
   const rel = url === '/' ? 'index.html' : url.slice(1);
   if (
     !['GET', 'HEAD'].includes(req.method) ||
-    !/^(index\.html|sw\.js|manifest\.webmanifest|icons\/[a-z0-9-]+\.png|src\/[a-z-]+\.(css|js)|assets\/[a-z_]+\.webp|assets\/fonts\/[A-Za-z-]+\.(woff2|txt))$/.test(
+    !/^(assets\/layar\.mp3|index\.html|sw\.js|manifest\.webmanifest|icons\/[a-z0-9-]+\.png|src\/[a-z-]+\.(css|js)|assets\/[a-z_]+\.webp|assets\/fonts\/[A-Za-z-]+\.(woff2|txt))$/.test(
       rel,
     )
   ) {
