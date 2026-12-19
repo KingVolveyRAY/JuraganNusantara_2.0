@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082d45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juragan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Main game papan berlatar legenda Nusantara bersama Komo, bot, atau teman.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/komo-apple.png">
+<link rel="preload" as="image" href="assets/jump_komo.webp">
+<link rel="preload" as="image" href="assets/komo.webp">
+<title>Juragan Nusantara • Edisi Pusaka</title>
+<link rel="icon" href="assets/komo.webp">
+<link rel="stylesheet" href="src/main.css">
+<link rel="stylesheet" href="src/panels.css">
+<link rel="stylesheet" href="src/board.css">
+</head>
+<body>
+<div id="app">
+  <main id="home" aria-label="Lobi Juragan Nusantara"></main>
+  <main id="match" hidden></main>
+  <div id="shroud" hidden></div>
+  <div id="overlay" hidden></div>
+  <div id="loading" role="status" aria-live="polite"><div class="firstLoad"><span></span>Menyiapkan permainan…</div></div>
+  <div id="message" role="status" hidden></div>
+</div>
+<noscript>Aktifkan JavaScript di peramban untuk memainkan Juragan Nusantara.</noscript>
+<script src="src/data.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/lobby.js"></script>
+<script src="src/board.js"></script>
+<script src="src/rooms.js"></script>
+<script src="src/pwa.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

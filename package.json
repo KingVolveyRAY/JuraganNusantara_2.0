@@ -1,0 +1,26 @@
+{
+  "name": "juragan-nusantara-pusaka",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Permainan papan 2–4 pemain berlatar legenda Nusantara.",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "build": "node scripts/build.cjs && node pack.cjs",
+    "test:online": "node scripts/online.cjs",
+    "test:pwa": "node scripts/pwa.cjs"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.0",
+    "@neon/env": "^2.1.29",
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/functions": "^4.0.5",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

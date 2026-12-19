@@ -1,0 +1,188 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('../src/data.js');
+const { Game, pair, skill, ranges } = require('../src/engine.js');
+const { handle } = require('../lib/room.cjs');
+function random(seed) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+const players = [
+  { name: 'Bayu', hero: 'gatotkaca', dice: 'jati' },
+  { name: 'Citra', hero: 'kancil', dice: 'mendung' },
+];
+const make = () => {
+  const g = new Game(players, 'pagi', 5, random(42));
+  g.deck = [1, 2];
+  g.act('card', 0);
+  g.act('card', 1);
+  return g;
+};
+test('Kartu tersembunyi menentukan nomor unik dan tidak bisa diambil ulang', () => {
+  const g = new Game(players);
+  g.deck = [2, 1];
+  g.act('card', 0);
+  assert.equal(g.act('card', 0), null);
+  g.act('card', 1);
+  assert.deepEqual(g.order, [1, 0]);
+  assert.equal(g.p.id, 1);
+});
+test('Gacha menaikkan peluang, memenuhi jaminan, dan menolak pembelian tanpa dana', () => {
+  const p = { coins: 0, gems: 0, ownedChars: {}, pendants: {} };
+  assert.equal(D.draw(p, 'chars', 'gems', 10).length, 0);
+  assert.deepEqual(
+    [1, 5, 10].map((n) => D.rates[n][2]),
+    [5, 8, 12],
+  );
+  for (const type of ['pendants', 'chars'])
+    for (const n of [1, 5, 10]) {
+      p.coins = 1000000;
+      const pulls = D.draw(p, type, 'coins', n, () => 0);
+      assert.equal(pulls.length, n);
+      assert.equal(pulls.at(-1).rar, n === 10 ? 'SSR' : n === 5 ? 'SR' : 'R');
+      assert.equal(p.coins, 1000000 - D.price(type, 'coins', n) + pulls.reduce((s, x) => s + x.refund, 0));
+      assert.ok(pulls.every((x) => x.level <= 3));
+    }
+});
+test('Ganjil, genap, dan semua rentang bidikan memiliki hasil legal', () => {
+  const rng = random(142);
+  for (const r of ranges)
+    for (const parity of [0, 1])
+      for (let i = 0; i < 200; i++) {
+        const [a, b] = pair(r, parity, rng);
+        assert.equal((a + b) % 2, parity);
+        assert.ok(a + b >= r[0] && a + b <= r[1]);
+      }
+});
+test('Kompas dan naga memberi efek yang benar dan hanya satu kali', () => {
+  const g = make();
+  g.round = 3;
+  assert.ok(g.act('dragon'));
+  assert.equal(g.act('dragon'), null);
+  assert.equal(g.p.cash, D.cash + 75000);
+  assert.equal(skill(g.p.hero).id, 'arah');
+  assert.ok(g.act('power').some((e) => e.type === 'power'));
+  assert.equal(g.act('power'), null);
+  assert.equal(g.act('target', 13), null);
+  g.act('target', 4);
+  assert.equal(g.act('roll', { zone: 3, oe: null }).find((e) => e.type === 'dice').steps, 4);
+  assert.equal(g.p.pos, 4);
+  assert.equal(g.phase, 'build');
+  assert.equal(g.act('build', 3), null);
+  g.act('build', 1);
+  assert.equal(g.tiles[4].owner, 0);
+  assert.equal(g.tiles[4].level, 1);
+});
+test('Penyimpanan dapat dilanjutkan tanpa mengulang lemparan', () => {
+  const g = make();
+  g.act('power');
+  g.act('target', 5);
+  g.act('roll', { zone: -1, oe: null });
+  const copy = Game.restore(JSON.parse(JSON.stringify(g.state())));
+  assert.equal(copy.phase, 'build');
+  assert.equal(copy.tile.id, 5);
+  assert.ok(copy.act('build', 0));
+  assert.equal(copy.tiles[5].owner, 0);
+});
+test('Tiga kondisi monopoli dan bangkrut', () => {
+  for (const ids of [
+    [5, 16, 23],
+    [1, 2, 4, 6, 8, 9, 11],
+    [1, 2, 4, 5, 6],
+  ]) {
+    const g = make();
+    ids.forEach((i) => (g.tiles[i].owner = 1));
+    assert.equal(g.victory(), true);
+    assert.equal(g.result.ranking[0], 1);
+  }
+  const g = make();
+  g.p.cash = 0;
+  g.charge(10000, 1);
+  assert.equal(g.phase, 'end');
+  assert.equal(g.result.ranking[0], 1);
+});
+test('Penjualan aset tidak dapat menjual milik orang lain atau petak dua kali', () => {
+  const g = make();
+  g.p.cash = 0;
+  g.tiles[1].owner = 0;
+  g.tiles[2].owner = 1;
+  g.tiles[4].owner = 0;
+  g.charge(80000, null);
+  assert.equal(g.phase, 'sell');
+  assert.equal(g.act('sell', [1, 1, 2]), null);
+  g.act('sell', [4]);
+  assert.equal(g.tiles[2].owner, 1);
+  assert.equal(g.tiles[4].owner, null);
+  assert.ok(g.players[0].cash >= 0);
+});
+test('Server menyembunyikan nomor kartu dan menolak langkah di luar giliran', () => {
+  const r = handle({ action: 'create', player: players[0] });
+  const q = handle({ action: 'join', code: r.code, player: players[1] });
+  const ready = handle({ ...r, action: 'start' });
+  assert.deepEqual(ready.frame.state.deck, [1, 1]);
+  assert.throws(() => handle({ ...q, action: 'move', cmd: 'card', val: 0, seq: 0 }));
+  const first = handle({ ...r, action: 'move', cmd: 'card', val: 0, seq: 0 });
+  assert.equal(first.frame.state.seq, 1);
+  assert.throws(() => handle({ ...r, action: 'move', cmd: 'card', val: 0, seq: 0 }));
+  handle({ ...r, action: 'leave' });
+  handle({ ...q, action: 'leave' });
+});
+test('300 laga lengkap, 19 karakter, 3 peta dan 2–4 pemain', () => {
+  const rng = random(756);
+  for (let n = 0; n < 300; n++) {
+    const seats = D.shuffle(D.characters, rng)
+      .slice(0, 2 + (n % 3))
+      .map((h) => ({
+        hero: h.id,
+        name: h.name,
+        bot: true,
+        dice: D.randomItem(D.dice, rng).id,
+        star: 1 + (n % 3),
+        items: Object.fromEntries(
+          D.shuffle(D.pendants, rng)
+            .slice(0, 3)
+            .map((x) => [x.id, 1 + (n % 3)]),
+        ),
+      }));
+    const g = new Game(seats, D.maps[n % 3].id, 25, rng);
+    while (g.phase !== 'end') {
+      const a = g.auto();
+      assert.ok(g.act(...a));
+      assert.ok(g.seq < 1000);
+      assert.ok(g.players.every((p) => Number.isFinite(p.cash) && p.cash >= 0 && p.pos >= 0 && p.pos < 28));
+      assert.ok(g.tiles.every((t) => t.owner === null || !g.players[t.owner].out));
+    }
+    assert.equal(new Set(g.result.ranking).size, seats.length);
+  }
+});
+
+test('Ruang JSON bisa dipulihkan, token tetap privat dan bot mengambil alih saat putus', () => {
+  const { create, transition, serialize } = require('../lib/room.cjs');
+  const now = Date.now();
+  let r = create({ map: 'malam' }, 'ABCDEF', now);
+  function run(data, elapsed = 0) {
+    r = JSON.parse(JSON.stringify(serialize(r)));
+    return transition(r, data, now + elapsed).reply;
+  }
+  const a = run({ action: 'create', player: players[0] });
+  const b = run({ action: 'join', player: players[1] });
+  assert.ok(!JSON.stringify(r).includes(a.key));
+  const start = run({ ...a, action: 'start' });
+  assert.ok(!JSON.stringify(start).includes('hash'));
+  assert.deepEqual(start.frame.state.deck, [1, 1]);
+  const poll = run({ ...b, action: 'poll', seq: 0 }, 46000);
+  assert.equal(poll.frame, undefined);
+  const takeover = run({ ...b, action: 'poll', seq: 0 }, 66000);
+  assert.equal(takeover.frame.state.seq, 1);
+  assert.equal(takeover.frame.state.players[0].bot, true);
+  assert.equal(takeover.frame.state.active, 1);
+  assert.throws(() => run({ ...a, action: 'poll' }, 66500), /berakhir/);
+});
+
+test('Token lama tak dapat mengambil alih kursi setelah pemilik keluar', () => {
+  const a = handle({ action: 'create', player: players[0] });
+  const b = handle({ action: 'join', code: a.code, player: players[1] });
+  handle({ ...a, action: 'leave' });
+  assert.equal(handle({ ...b, action: 'poll' }).seat, 0);
+  assert.throws(() => handle({ ...a, action: 'poll' }), /berakhir/);
+  handle({ ...b, action: 'leave' });
+});
