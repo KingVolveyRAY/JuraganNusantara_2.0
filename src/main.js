@@ -236,6 +236,10 @@ document.addEventListener('click', (evt) => {
 });
 document.addEventListener('keydown', (e) => {
   if (!loading.hidden || e.repeat) return;
+  if (Talk.visible()) {
+    if (e.key === 'Escape') Talk.close();
+    return;
+  }
   if (e.key === 'Escape') {
     if (!panel.hidden) dismiss();
     else if (game && game.phase !== 'end' && game.phase !== 'deal') pauseMenu();

@@ -75,6 +75,7 @@ const rooms = (() => {
         '</h2><p>' +
         mapInfo(data.map).name +
         '</p></div>' +
+        Talk.launch(true) +
         data.members
           .map(
             (m, i) =>
@@ -101,7 +102,7 @@ const rooms = (() => {
     if (room && game?.phase !== 'end')
       timer = setTimeout(
         () => request('poll'),
-        document.hidden ? 8000 : game ? (myTurn() ? 3800 : 920) : 1600,
+        document.hidden ? 8000 : Talk.delay(game ? (myTurn() ? 2400 : 920) : 1400),
       );
   }
   async function request(action, params = {}) {
@@ -119,10 +120,13 @@ const rooms = (() => {
     clearTimeout(timer);
     inFlight = true;
     try {
-      const response = await post({ ...room, action, seq: game?.seq ?? -1, ...params });
+      const response = await post({ ...room, action, seq: game?.seq ?? -1, ...Talk.cursor(), ...params });
       if (token !== generation) return;
       failures = 0;
-      if (!room) room = { key: response.key, code: response.code, seat: response.seat };
+      if (!room) {
+        const session = (room = { key: response.key, code: response.code, seat: response.seat });
+        Talk.attach((data) => post({ ...session, action: 'talk', ...data }), response.talk);
+      } else Talk.receive(response.talk);
       room.seat = response.seat;
       if (response.members) {
         lobby(response);
@@ -131,6 +135,7 @@ const rooms = (() => {
       const frame = response.frame;
       if (!frame || (game && frame.state.seq <= game.seq)) return;
       const next = Engine.Game.restore(frame.state);
+      if (next.phase === 'end') Talk.stop();
       if (!game) await enterGame(next, 'online', room);
       else {
         game = next;
@@ -176,6 +181,7 @@ const rooms = (() => {
       }).catch(() => {});
   }
   function leave() {
+    Talk.stop();
     clearTimeout(timer);
     generation++;
     inFlight = false;

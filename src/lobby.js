@@ -385,10 +385,11 @@ function mode() {
       '<p>' +
       {
         ranked:
-          'Duel nasional dengan perlengkapan setara. Hasil menentukan poin dan posisi di papan peringkat.',
+          'Duel nasional dengan perlengkapan setara, chat dan suara. Hasil menentukan poin dan posisi di papan peringkat.',
         solo: 'Hadapi lawan komputer dengan karakter dan strategi berbeda.',
         friends: 'Bermain bergantian di satu perangkat. Ketuk karakter teman untuk menggantinya.',
-        online: 'Buat ruang atau masukkan kode dari teman di server yang sama. Ruang mendukung 2–4 pemain.',
+        online:
+          'Buat ruang atau masukkan kode teman. Main berdua hingga berempat sambil ngobrol lewat chat atau suara.',
       }[P.mode] +
       '</p>' +
       (local ? '<div class="setting">Total pemain' + seg([2, 3, 4], P.count, 'count') + '</div>' : '') +

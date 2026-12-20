@@ -30,6 +30,21 @@ Beli kota, lengkapi satu warna untuk menggandakan sewa, dan tingkatkan hotel men
 | Ruang online | Mode → Online | Tuan rumah membagikan kode ruang enam karakter ke teman. Minimal dua pemain untuk mulai. |
 | Ranked | Ranked → Cari lawan | Duel antarpemain tanpa batas jumlah giliran. Poin Elo menentukan peringkat nasional. |
 
+### Ngobrol sambil main
+
+<img src="docs/obrolan.jpg" align="right" width="175" alt="Obrolan empat pemain dengan tombol Gabung suara dan balasan cepat">
+
+Di ruang tunggu, buka **Chat & suara**. Saat memilih kartu atau bermain, ketuk ikon gelembung percakapan di bagian atas. Angka merah menandai pesan baru. Di Ranked, penghitung waktu tetap berjalan saat kamu mengetik.
+
+- **Kirim pesan** dengan Enter, tombol panah, atau balasan cepat. Panjang pesan maksimal 180 karakter.
+- **Gabung suara** untuk mendengarkan. Ketuk **Mik mati** untuk menyalakan mikrofon dan izinkan akses saat diminta. Ketuk lagi untuk mematikannya.
+- **Ketuk avatar teman** untuk membisukan suara dan menyembunyikan pesannya di perangkatmu. Ketuk lagi untuk memulihkan keduanya.
+- **Keluar suara** tetap membiarkanmu mengobrol lewat teks. Suara berhenti saat game masuk latar belakang, saat keluar ruang, atau ketika laga selesai. Gabung ulang kalau kembali dari aplikasi lain.
+
+Suara menggunakan WebRTC. Koneksi langsung dapat memperlihatkan alamat IP ke peserta suara. Game tidak merekam percakapan. Chat teks hanya tampil di ruang tempat pesan dikirim. Jangan bagikan kode masuk profil.
+
+<br clear="right">
+
 <details>
 <summary><strong>Strategi dan aturan lengkap</strong></summary>
 
@@ -193,6 +208,14 @@ Buka [localhost:3000](http://localhost:3000). Ganti alamat dengan variabel HOST 
 3. Simpan URL koneksi pooled role aplikasi sebagai <code>DATABASE_URL</code> di <code>.env.local</code> dan rahasia Production di Vercel. Jangan masukkan kredensial ke Git atau kode browser. Jika port Postgres terblokir di lingkungan pengembangan, gunakan <code>JURAGAN_DB_TRANSPORT=https</code> untuk driver HTTP Neon.
 4. Hubungkan repositori ke Vercel. [vercel.json](vercel.json) mengarahkan hasil build ke direktori publik dan fungsi Node.js ke Singapura. Fungsi menggunakan pool pg dengan attachDatabasePool. Setelah memperbarui variabel, deploy ulang dan cek [status penyimpanan](https://juragan-nusantara-2-0.vercel.app/api/health).
 
+### Suara dan chat di server
+
+Gunakan HTTPS atau localhost. Setiap pasangan pemain membuat satu koneksi WebRTC audio. Klien menggunakan STUN Cloudflare saat bermain di internet. Pada jaringan yang memblokir jalur langsung, sediakan relay TURN yang mendukung kredensial sementara TURN REST. Isi `JURAGAN_TURN_URLS` dengan daftar URL yang dipisahkan koma dan `JURAGAN_TURN_SECRET` dengan rahasia bersama di server, lalu deploy ulang. Peramban hanya menerima kredensial sementara saat bergabung. Lihat [.env.example](.env.example).
+
+Chat dan pertukaran informasi koneksi memakai API ruang serta liga yang sama. Pesan dan informasi koneksi disimpan dalam JSON ruang di server, terpisah dari profil dan urutan langkah. API menampilkan maksimal 40 pesan dari 10 menit terakhir sejak pemain bergabung. Informasi koneksi hanya diteruskan ke penerima selama 30 detik. Data lama dibersihkan saat ada aktivitas obrolan, ketika ruang dihapus atau ketika laga selesai. Chat tetap tersedia jika mikrofon ditolak atau jalur suara terblokir.
+
+### Akses pengujian
+
 **Panel Admin untuk pengujian** tersedia di **Profil → Panel Admin** saat online. Untuk mengaktifkannya, simpan UUID internal satu profil dari kolom `juragan_players_v1.id` sebagai rahasia server `JURAGAN_TEST_ADMIN_ID` di Vercel dan deploy ulang. Jaga kerahasiaan kode masuk JN dan jangan gunakan kode itu sebagai nilai variabel. Hapus variabel dan deploy ulang untuk mencabut akses.
 
 Panel menambahkan koin, berlian dan XP, membuka seluruh koleksi termasuk EX di luar event, memaksimalkan karakter dan jimat, serta menaikkan Pass Bulanan ke level 100. Setiap perubahan tersimpan pada profil yang terhubung. Panel tidak bisa mengubah profil lain atau skor Ranked.
@@ -205,6 +228,7 @@ Panel menambahkan koin, berlian dan XP, membuka seluruh koleksi termasuk EX di l
 | [Lobi](src/lobby.js), [liga](src/league.js) | Koleksi, pemulihan profil, antrean, timer dan papan peringkat |
 | [API ruang](api/room.js), [penyimpanan](lib/db.cjs) | Kode ruang dan otorisasi sesi, revisi atomik, lima cuplikan animasi terakhir |
 | [API liga](api/league.js), [aturan server](lib/league.cjs) | POST /api/league untuk sinkronisasi, duel dan klasemen |
+| [Obrolan](src/talk.js), [suara](src/voice.js), [sesi](lib/talk.cjs) | Pesan ruang, kontrol mikrofon dan negosiasi WebRTC antarpemain |
 | [PWA](src/pwa.js), [service worker](scripts/sw.js) | Cache aset publik berversi dan pembacaan potongan MP3 saat luring |
 
 **Batas kepercayaan.** Kode pemulihan tersimpan di perangkat, server hanya menyimpan hash kode. Progres lokal memakai kunci <code>juragan-nusantara-3</code> dan tetap membaca profil v2. Sinkronisasi memeriksa format dan revisi, tetapi inventaris serta misi berasal dari klien agar dapat dimainkan luring. Server memisahkan skor liga dari data tersebut, membatasi perlengkapan, serta memvalidasi setiap langkah dan batas waktu. Status kedaluwarsa dievaluasi saat ada permintaan. Ruang santai kosong dihapus, dan ruang tidak aktif dibersihkan setelah 15 menit saat pembuatan ruang berikutnya.
@@ -214,12 +238,14 @@ Panel menambahkan koin, berlian dan XP, membuka seluruh koleksi termasuk EX di l
 ```sh
 npm test
 CHROMIUM_PATH=/usr/bin/chromium npm run test:league
+CHROMIUM_PATH=/usr/bin/chromium npm run test:talk
 CHROMIUM_PATH=/usr/bin/chromium npm run test:pwa
 CHROMIUM_PATH=/usr/bin/chromium npm run test:table
 CHECK_DB=1 npm run test:online
 ```
 
 - Tes unit mencakup mesin, ekonomi, pergantian bulan dan minggu, jaminan EX, serta penolakan skor ganda di PostgreSQL sementara dari PGlite.
+- Tes obrolan menjalankan empat peramban dengan mikrofon simulasi. Pengujian memeriksa audio masuk, izin mikrofon, pembisuan dan penutupan koneksi. Jika Chromium melarang UDP langsung, ekspor variabel TURN di lingkungan pengujian. Dengan `GAME_URL`, tes memakai dua pemain di ruang uji pada server tujuan.
 - Setelah build, tes liga menjalankan server terisolasi, membuat tiga sesi Chromium, memeriksa pemulihan, memilih kartu dan mengakhiri duel. Tes ini tidak mengisi papan peringkat produksi.
 - Biarkan server menyala untuk tes PWA dan online. Sesuaikan lokasi Chromium dan arahkan <code>GAME_URL</code> ke server yang diuji. Tes PWA memeriksa kelayakan pemasangan, musik, animasi dan kartu saat luring.
 - Tes papan menjalankan satu laga lokal, memutar kamera di empat ukuran layar dan menguji gacha Pass serta 16 dadu.

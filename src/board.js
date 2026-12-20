@@ -128,6 +128,7 @@ function pauseMenu() {
       currentMap().desc +
       '</p>' +
       btn('close', 'Kembali bermain', 'gold full') +
+      (online ? Talk.launch(true) : '') +
       mixPanel(true) +
       '<div class="setting">Kecepatan ' +
       seg([1, 2, 4], P.speed, 'speed', (x) => x + '×') +
@@ -171,6 +172,7 @@ function mountBoard() {
     '<small>' +
     modes[localMode] +
     '</small></span></div>' +
+    (online ? Talk.launch() : '') +
     circle('cam', 'camera', 'Ganti sudut pandang') +
     action('speedNext', P.speed + '×', 'circle speed', 'Kecepatan') +
     circle('help', 'help', 'Cara main') +
@@ -375,6 +377,7 @@ function dealUI() {
   shroud.className = 'dealing';
   shroud.innerHTML =
     circle('pause', 'pause', 'Opsi permainan', 'dealMenu') +
+    (online ? Talk.launch() : '') +
     '<div class="dealView"><h1>Pilih kartu giliran</h1><p>' +
     (g.phase === 'deal'
       ? myTurn()
@@ -515,6 +518,7 @@ function choiceBox(title, content, cls = '') {
   shroud.className = '';
   shroud.hidden = false;
   shroud.innerHTML =
+    (online ? Talk.launch() : '') +
     '<section class="panel compact ' +
     cls +
     '"><div class="panelTitle"><h2>' +
@@ -1195,6 +1199,7 @@ function releaseGauge() {
   sendAction('roll', { zone, oe: parity });
 }
 function finishScreen() {
+  if (online) Talk.stop();
   const { ranking, reason } = game.result,
     rank = ranking.indexOf(seat),
     p = game.players[seat];

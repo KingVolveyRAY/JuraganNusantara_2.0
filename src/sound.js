@@ -19,7 +19,8 @@ const sound = (() => {
     duckUntil = 0;
   let musicOn = false,
     effectsOn = true,
-    ducked = false;
+    ducked = false,
+    talking = false;
   const levels = { lobby: 0.24, match: 0.18, fx: 0.85 };
 
   // Perubahan gain halus, termasuk pada Safari yang mengatur volume elemen media lewat perangkat.
@@ -27,9 +28,12 @@ const sound = (() => {
     bus.gain.cancelScheduledValues(ctx.currentTime);
     bus.gain.setTargetAtTime(value, ctx.currentTime, smoothing);
   }
+  const effectLevel = () => (effectsOn ? levels.fx * (talking ? 0.6 : 1) : 0);
   function mix(smoothing = 0.045) {
     const level =
-      !musicOn || changing || paused || document.hidden ? 0 : levels[loaded] * (ducked ? 0.32 : 1);
+      !musicOn || changing || paused || document.hidden
+        ? 0
+        : levels[loaded] * (ducked ? 0.32 : 1) * (talking ? 0.36 : 1);
     if (musicBus) adjust(musicBus, level, smoothing);
     else track.volume = level;
   }
@@ -46,7 +50,7 @@ const sound = (() => {
     if (!ctx && Context) {
       ctx = new Context();
       effectBus = ctx.createGain();
-      effectBus.gain.value = effectsOn ? levels.fx : 0;
+      effectBus.gain.value = effectLevel();
       effectBus.connect(ctx.destination);
       // Aset di file:// dapat ditolak saat masuk ke Web Audio karena batas asal berkas.
       if (location.protocol !== 'file:' || window.PACK) {
@@ -264,13 +268,18 @@ const sound = (() => {
     ...effects,
     start,
     setScene,
+    conversation(enabled) {
+      talking = enabled;
+      mix(0.06);
+      if (effectBus) adjust(effectBus, effectLevel(), 0.045);
+    },
     settings(p) {
       musicOn = p.music && !p.quiet;
       effectsOn = p.fx && !p.quiet;
       levels.lobby = p.lobbyVolume / 100;
       levels.match = p.matchVolume / 100;
       levels.fx = p.effectVolume / 100;
-      if (effectBus) adjust(effectBus, effectsOn ? levels.fx : 0, 0.012);
+      if (effectBus) adjust(effectBus, effectLevel(), 0.012);
       if (!effectsOn || !levels.fx) {
         clearTimeout(release);
         ducked = false;

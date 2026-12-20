@@ -50,6 +50,17 @@ async function test() {
     assert.equal(first.frame.state.tiles[17].type, 'market');
     assert(!('limit' in first.frame.state));
     console.log('PASS create → join → start · 2 pemain, kartu tertutup');
+    const joined = await send(origin, { ...sessions[0], action: 'poll', seq: 0, since: -1 });
+    const msg = { action: 'talk', op: 'say', text: 'Sampai jumpa di papan!' };
+    await send(second, { ...sessions[1], ...msg, key: 'invalid' }, 400);
+    await send(second, { ...sessions[1], ...msg });
+    const inbox = await send(origin, { ...sessions[0], action: 'poll', seq: 0, since: joined.talk.v });
+    assert.equal(inbox.frame, undefined);
+    assert.equal(inbox.talk.lines.at(-1).text, msg.text);
+    assert.equal(inbox.talk.lines.at(-1).name, players[1].name);
+    const idle = await send(origin, { ...sessions[0], action: 'poll', seq: 0, since: inbox.talk.v });
+    assert(!idle.talk && !idle.frame);
+    console.log('PASS chat privat · akses ditolak tanpa sesi, pesan diterima tanpa mengubah giliran');
     const card = { action: 'move', cmd: 'card', val: 0, seq: 0 };
     await send(second, { ...sessions[1], ...card }, 400);
     const results = await Promise.all(

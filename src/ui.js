@@ -23,6 +23,14 @@ const panel = $('#overlay'),
   loading = $('#loading'),
   shroud = $('#shroud');
 const icons = {
+  chat: '<path d="M8 18H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-5l-6 4z"/><path d="M7 10.5h.1m4.9 0h.1m4.9 0h.1"/>',
+  send: '<path d="M3 3l19 9-19 9 3-9zM6 12h15"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
+  micOff:
+    '<path d="m2 2 20 20M9 5a3 3 0 0 1 6 0v6m-6-2v2a3 3 0 0 0 3 3M5 10v1a7 7 0 0 0 11 6m3-4v-3M12 18v4"/>',
+  listen:
+    '<path d="M3 15v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>',
+  hangup: '<path d="M2 15c0-8 20-8 20 0l-4 2-2-4H8l-2 4z"/>',
   right: '<path d="m8 4 8 8-8 8"/>',
   left: '<path d="m16 4-8 8 8 8"/>',
   close: '<path d="m5 5 14 14M5 19 19 5"/>',

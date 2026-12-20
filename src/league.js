@@ -409,6 +409,7 @@ const League = (() => {
     }
   }
   function stop() {
+    if (matched) Talk.stop();
     matched = null;
     clearTimeout(watchTimer);
     clearInterval(turnTimer);
@@ -432,13 +433,14 @@ const League = (() => {
   function watch(net) {
     clearTimeout(watchTimer);
     if (matched === net && game?.phase !== 'end')
-      watchTimer = setTimeout(() => step('watch'), myTurn() ? 3200 : 1100);
+      watchTimer = setTimeout(() => step('watch'), Talk.delay(myTurn() ? 2400 : 1100));
   }
   async function join(id) {
-    const row = await api('watch', { match: id, seq: -1 });
+    const row = await api('watch', { match: id, seq: -1, since: -1 });
     if (game) return;
     stop();
     const net = (matched = { ranked: true, match: id, seat: row.seat, delta: row.delta });
+    if (row.frame.state.phase !== 'end') Talk.attach((data) => api('talk', { match: id, ...data }), row.talk);
     await enterGame(Engine.Game.restore(row.frame.state), 'ranked', net);
     if (matched !== net || game.phase === 'end') return;
     clock(net, row.remaining);
@@ -458,8 +460,9 @@ const League = (() => {
     inFlight = true;
     clearTimeout(watchTimer);
     try {
-      const row = await api(action, { match: net.match, seq: game.seq, ...params });
+      const row = await api(action, { match: net.match, seq: game.seq, ...Talk.cursor(), ...params });
       if (net !== matched) return;
+      Talk.receive(row.talk);
       clock(net, row.remaining);
       const f = row.frame;
       if (!f || f.state.seq <= game.seq) {
@@ -472,6 +475,7 @@ const League = (() => {
       game = Engine.Game.restore(f.state);
       net.delta = row.delta;
       if (game.phase === 'end') {
+        Talk.stop();
         clearInterval(turnTimer);
         $('#turnClock')?.remove();
         paused = false;
