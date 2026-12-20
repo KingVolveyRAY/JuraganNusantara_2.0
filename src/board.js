@@ -1,7 +1,7 @@
 'use strict';
-const colors = ['#12c6e7', '#ed5669', '#9e73f6', '#f4972b'];
-const prizeCoin = [1600, 850, 450, 180],
-  prizeGem = [30, 12, 6, 0];
+const colors = ['#12c6e7', '#ed5669', '#9e73f6', '#f4972b', '#24bd6e', '#ef54b0'];
+const prizeCoin = [1600, 850, 450, 280, 200, 180],
+  prizeGem = [30, 12, 6, 3, 1, 0];
 let game = null,
   online = null,
   localMode = 'solo',
@@ -83,6 +83,7 @@ async function enterGame(g, mode, net = null) {
   persist();
   await started;
   if (token === run) {
+    sound.speak(g.players[seat].hero);
     busy = false;
     refresh();
   }
@@ -141,7 +142,7 @@ function pauseMenu() {
       (online?.ranked
         ? 'Waktu tetap berjalan. Keluar dari duel berarti menyerah.'
         : online
-          ? 'Laga online tetap berjalan. Jika keluar, bot akan menggantikanmu.'
+          ? 'Bot menggantikanmu sementara. Kembali melalui Mulai Main di perangkat ini. Jika semua pergi, ruang disimpan hingga 24 jam.'
           : 'Laga otomatis tersimpan di perangkat ini.') +
       '</p>' +
       btn(
@@ -160,6 +161,7 @@ function pauseMenu() {
 function mountBoard() {
   const m = currentMap();
   board.dataset.map = m.id;
+  board.dataset.seats = game.players.length;
   board.style.setProperty('--mapbg', 'url("' + mapImg() + '")');
   const birds = Array.from({ length: 4 }, (_, i) => '<i class="bird" style="--i:' + i + '"></i>').join('');
   board.innerHTML =
@@ -184,7 +186,7 @@ function mountBoard() {
     '</div>' +
     birds +
     (m.id === 'pagi' ? '<div class="smoke"><i></i><i></i><i></i></div>' : '') +
-    '<div id="monster"></div></div><canvas id="wood" aria-hidden="true"></canvas><div id="tiles"></div><div id="pawns"></div><div class="cinema"></div><div class="boardNote"></div></div>' +
+    '<div id="monster"></div></div><canvas id="wood" aria-hidden="true"></canvas><div id="tiles"></div><div id="monuments"></div><div id="pawns"></div><div id="landLabels"></div><div class="cinema"></div><div class="boardNote"></div></div>' +
     '<div id="scores"></div><div id="controls"></div></div>';
   Table3D.mount();
   drawTiles();
@@ -198,11 +200,42 @@ function tileIcon(t) {
   );
 }
 function building(t) {
-  return t.type === 'tourism' ? 'island' : ['flag', 'villa', 'hotel', 'temple'][t.level];
+  return t.type === 'tourism' ? 'island' : ['flag', 'villa', 'hotel', Data.landmarks[t.id]][t.level];
 }
 function drawTiles() {
   const picking = myTurn() && ['flight', 'festival'].includes(game.phase) && !busy;
   const legal = picking ? game.targets() : [];
+  const ownedTiles = game.tiles.filter((t) => t.owner != null);
+  $('#monuments').innerHTML = ownedTiles
+    .filter((t) => t.level === 3 && Data.landmarks[t.id])
+    .map(
+      (t) =>
+        '<img id="monument' +
+        t.id +
+        '" src="' +
+        art(building(t)) +
+        '" alt="' +
+        esc(Data.tiles[t.id].lmName) +
+        '">',
+    )
+    .join('');
+  $('#landLabels').innerHTML = ownedTiles
+    .map(
+      (t) =>
+        '<span id="land' +
+        t.id +
+        '" style="--pc:' +
+        colors[t.owner] +
+        '"><strong>' +
+        esc(labelTile(t)) +
+        '</strong><small>P' +
+        (t.owner + 1) +
+        ' · ' +
+        short(game.rent(t, null)) +
+        (t.mult > 1 ? ' ×' + t.mult : '') +
+        '</small></span>',
+    )
+    .join('');
   $('#tiles').innerHTML = game.tiles
     .map((t) => {
       const owned = t.owner != null,
@@ -223,14 +256,13 @@ function drawTiles() {
         '" class="plot ' +
         classes +
         '" aria-label="' +
-        esc(t.name) +
+        esc(t.name + (owned ? ' · P' + (t.owner + 1) + ' · ' + rp(game.rent(t, null)) : '')) +
         '">' +
         (image ? img(image, 'tokenArt') : '') +
         '<strong>' +
         (t.type === 'market' ? 'Pasar' : labelTile(t)) +
         '</strong>' +
         val +
-        (owned ? '<em>' + (t.mult > 1 ? '×' + t.mult : 'P' + (t.owner + 1)) + '</em>' : '') +
         '</button>'
       );
     })
@@ -518,6 +550,7 @@ function choiceBox(title, content, cls = '') {
   shroud.className = '';
   shroud.hidden = false;
   shroud.innerHTML =
+    circle('pause', 'pause', 'Opsi permainan', 'dealMenu') +
     (online ? Talk.launch() : '') +
     '<section class="panel compact ' +
     cls +
@@ -686,11 +719,6 @@ async function waitGame(ms, token) {
 function refresh() {
   if (!game || busy) return;
   if (game.phase === 'end') return finishScreen();
-  // Sebagian simpanan sebelum v5 merekam laga lokal setelah pemilik sudah tersingkir.
-  if (!online && localMode === 'solo' && game.players[seat].out) {
-    while (game.phase !== 'end') game.act(...game.auto());
-    return finishScreen();
-  }
   const g = game,
     token = run;
   if (g.phase === 'deal') {
@@ -777,6 +805,7 @@ async function animateActions(events) {
       await hop(e, speed, token);
     } else if (e.type === 'power') {
       sound.power();
+      if (e.title === Engine.skill(p.hero).name) sound.speak(p.hero);
       stage.innerHTML =
         '<div class="beam"><div class="beamFx">' +
         particles(16) +
@@ -909,6 +938,20 @@ async function hop(e, speed, token) {
 // Geometri bidang atas mengikuti perspektif tiap figur. Mata dadu diisi dari hasil server.
 function animalResult(id, n, idx) {
   const [w, h, path, cx, cy, dx, dy, ax, ay, base, shade, pip] = {
+    penyu: [
+      426,
+      388,
+      'M61 55 L174 8 Q203 -3 229 6 L320 46 Q348 61 313 72 L209 110 Q182 116 156 107 L65 80 Q37 69 61 55Z',
+      194,
+      58,
+      53,
+      -20,
+      48,
+      19,
+      '#124ab0',
+      '#06113f',
+      '#fff0aa',
+    ],
     macan: [
       388,
       355,
@@ -1033,7 +1076,7 @@ async function rollFx(e, stage, speed) {
   const special = ['UR', 'EX'].includes(theme.rar);
   const duration = speed(special ? 960 : 800);
   const pitch = [146.83, 164.81, 184.99, 220, 246.94, 293.66, 329.63, 369.99][Data.dice.indexOf(theme) % 8];
-  const element = ['komodo', 'pesut', 'mendung', 'belawa', 'zamrud'].includes(skin)
+  const element = ['penyu', 'komodo', 'pesut', 'mendung', 'belawa', 'zamrud'].includes(skin)
     ? 'water'
     : ['rajawali', 'rangkong', 'merak', 'singa'].includes(skin)
       ? 'feather'

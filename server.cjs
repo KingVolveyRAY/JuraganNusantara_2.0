@@ -25,7 +25,7 @@ function serve(req, res) {
   const rel = url === '/' ? 'index.html' : url.slice(1);
   if (
     !['GET', 'HEAD'].includes(req.method) ||
-    !/^(assets\/(?:layar|jejak)\.mp3|index\.html|sw\.js|manifest\.webmanifest|icons\/[a-z0-9-]+\.png|src\/[a-z-]+\.(css|js)|assets\/[a-z_]+\.webp|assets\/fonts\/[A-Za-z-]+\.(woff2|txt))$/.test(
+    !/^(assets\/(?:layar|jejak|voices\/[a-z]+)\.mp3|index\.html|sw\.js|manifest\.webmanifest|icons\/[a-z0-9-]+\.png|src\/[a-z-]+\.(css|js)|assets\/[a-z_]+\.webp|assets\/fonts\/[A-Za-z-]+\.(woff2|txt))$/.test(
       rel,
     )
   ) {

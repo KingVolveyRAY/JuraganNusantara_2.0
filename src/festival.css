@@ -791,3 +791,75 @@ progress::-webkit-progress-value {
     padding: 0.7em;
   }
 }
+.rar.DEWA {
+  background: linear-gradient(145deg, #fff8bb, #ffc642 55%, #ec8424);
+  color: #3f2309;
+  text-shadow: none;
+}
+.rar.TOKOH {
+  background: linear-gradient(145deg, #de1d44, #a20832);
+  color: white;
+  border: 1px solid #ffdbac;
+}
+.item.DEWA,
+.prize.DEWA {
+  background: radial-gradient(ellipse at 50% 35%, #fff3a7, #a5641a 85%);
+  border-color: #ffe35a;
+}
+.item.TOKOH,
+.prize.TOKOH {
+  background: radial-gradient(ellipse at 50% 35%, #ffb490, #912238 85%);
+  border-color: #ff7f7b;
+}
+.previewVoice {
+  margin: 0.35em auto;
+  display: flex;
+}
+.resumeBtn {
+  margin-bottom: 0.7em;
+}
+.option.optMode i img {
+  height: 1.7em;
+  width: 1.7em;
+  object-fit: contain;
+}
+.friends {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .summonTop > .seg:has(:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  .summonTop > .seg:has(:nth-child(6)) button {
+    padding: 0.45em 0.62em;
+  }
+  .friends button {
+    flex-basis: 28%;
+    min-width: 0;
+  }
+}
+#claimBox {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+#redeemCode {
+  width: 100%;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 1em;
+  letter-spacing: 0.08em;
+}
+.name button:has(.TOKOH) {
+  font-size: min(2.2vw, 3dvh);
+  max-width: 97%;
+}
+@media (max-aspect-ratio: 0.9) {
+  .name button:has(.TOKOH) {
+    font-size: min(4.2vw, 2.8dvh);
+    max-width: 72%;
+    gap: 0.3em;
+  }
+}

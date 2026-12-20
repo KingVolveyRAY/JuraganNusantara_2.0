@@ -22,6 +22,10 @@ async function test() {
       const original = AudioContext.prototype.createMediaElementSource;
       AudioContext.prototype.createMediaElementSource = function (element) {
         const source = original.call(this, element);
+        if (element !== window.musicTest) {
+          window.characterTest = element;
+          return source;
+        }
         const connect = source.connect.bind(source);
         source.connect = (bus) => {
           window.musicBus = bus;
@@ -54,6 +58,7 @@ async function test() {
       return (await cache.keys()).map((r) => new URL(r.url).pathname);
     });
     assert(cached.includes('/index.html') && cached.includes('/assets/komo.webp'));
+    assert.equal(cached.filter((x) => x.startsWith('/assets/voices/')).length, 51);
     assert(!cached.some((s) => s.startsWith('/api/')));
     const cdp = await context.newCDPSession(page);
     await cdp.send('Page.enable');
@@ -94,7 +99,17 @@ async function test() {
     await page.locator('[data-audio="matchVolume"]').focus();
     await page.keyboard.press('ArrowRight');
     await page.locator('#overlay [data-do=close]').first().click();
+    await page.locator('[data-do=chars]').first().click();
+    await page.locator('[data-do="select:zeus"]').click();
+    await page.waitForFunction(
+      () => characterTest?.currentSrc.endsWith('/voices/zeus.mp3') && characterTest.currentTime > 0.1,
+    );
+    await page.locator('[data-do="speak:zeus"]').click();
+    await page.waitForFunction(() => !characterTest.paused && characterTest.currentTime > 0.1);
+    await page.locator('#overlay [data-do=close]').first().click();
+    console.log('PASS PWA · 51 klip luring dan suara Zeus dapat diputar ulang');
     await page.locator('[data-do="start"]').first().click();
+    await page.locator('[data-do=saveMode]').click();
     await page.waitForSelector('#loading .mascot');
     await waitSong('jejak', 96, 0.19);
     await page.locator('#shroud [data-do=pause]').click();
@@ -107,6 +122,7 @@ async function test() {
     assert.equal(await page.evaluate(() => Storage.read(saveKey).matchVolume), 19);
     console.log('PASS lagu laga 96 dtk · volume, bisu, kembali ke lobi dan Range 206 luring');
     await page.locator('[data-do=start]').first().click();
+    await page.locator('[data-do=resumeLocal]').click();
     await waitSong('jejak', 96, 0.19);
     await page.locator('.orderCard').first().click();
     await page.waitForFunction(() => game?.seq >= 1);

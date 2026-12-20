@@ -169,6 +169,22 @@ async function test() {
     assert.equal(await backup.locator('[data-do="league:admin"]').count(), 0);
     assert.equal(await backup.evaluate(() => Progress.passStatus(P).level), 0);
     assert.deepEqual(errors, []);
+    await tap(backup, 'close');
+    await tap(backup, 'league:redeem');
+    const [coins, gems] = await backup.evaluate(() => [P.coins, P.gems]);
+    await backup.fill('#redeemCode', 'penyusurya');
+    await tap(backup, 'league:claimCode');
+    await backup.waitForSelector('[data-do="prize:dice:penyu"]');
+    assert.deepEqual(await backup.evaluate(() => [P.coins, P.gems, P.ownedDice.includes('penyu')]), [
+      coins + 50000,
+      gems + 2000,
+      true,
+    ]);
+    await tap(backup, 'prize:dice:penyu');
+    await tap(backup, 'equip');
+    assert.equal(await backup.evaluate(() => P.selectedDice), 'penyu');
+    assert.deepEqual(errors, []);
+    console.log('PASS Redeem · Penyu Surya EX, +50.000 koin, +2.000 berlian dan pakai dadu');
     console.log('PASS Panel Admin · ponsel, koleksi dan EX, saldo, XP, Pass, pemulihan dan pergantian akun');
   } finally {
     if (oldAdmin === undefined) delete process.env.JURAGAN_TEST_ADMIN_ID;

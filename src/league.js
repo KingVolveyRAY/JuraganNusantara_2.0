@@ -103,7 +103,7 @@ const League = (() => {
     if (restore) {
       P.resume = null;
       P.lastPull = null;
-      P.friends = ['kancil', 'nyai', 'komo'];
+      P.friends = [...defaultState.friends];
     }
     account = { key, revision: row.revision, dirty: false };
     conflict = false;
@@ -502,13 +502,54 @@ const League = (() => {
       }
     }
   }
-  async function adminAction(a) {
-    if (game || !account || !canTest || !available) return;
-    if (!navigator.onLine) return toast('Hubungkan internet untuk memakai Panel Admin.');
+  function redeemPanel() {
+    pop(
+      'redeem',
+      'Kode Redeem',
+      '<div class="center"><div class="glory">' +
+        img('gift') +
+        '</div>' +
+        (!available
+          ? '<p>Buka game versi web untuk menukar kode hadiah.</p>'
+          : !account
+            ? '<p>Aktifkan sinkronisasi agar hadiah tersimpan di akunmu. Setiap kode berlaku satu kali per akun.</p>' +
+              btn('sync:open', 'Buka sinkronisasi', 'gold full')
+            : '<p>Masukkan kode hadiah. Tiap kode hanya bisa ditukar sekali per akun.</p><fieldset id="claimBox"><input id="redeemCode" class="text" maxlength="32" autocomplete="off" aria-label="Kode hadiah" placeholder="KODE HADIAH">' +
+              btn('league:claimCode', 'Tukar hadiah', 'gold full') +
+              '</fieldset>') +
+        '</div>',
+      'compact account',
+    );
+  }
+  function redeemed(gift) {
+    const id = gift.dice || gift.hero;
+    const item = gift.dice ? Data.die[id] : Data.hero[id];
+    pop(
+      'redeemed',
+      'Hadiah diterima',
+      '<div class="center"><div class="glory">' +
+        img(id) +
+        '</div><h3>' +
+        badge(item.rar) +
+        ' ' +
+        item.name +
+        '</h3>' +
+        reward(gift.coins || 0, gift.gems || 0) +
+        btn('prize:' + (gift.dice ? 'dice' : 'chars') + ':' + id, 'Lihat di koleksi', 'gold full') +
+        '</div>',
+      'compact account',
+    );
+  }
+  async function accountReward(a) {
+    const claim = a === 'claimCode';
+    if (game || !account || (!claim && !canTest) || !available) return;
+    if (!navigator.onLine) return toast('Hubungkan internet untuk melanjutkan.');
     if (a === 'admin') return AdminPanel.render();
-    const tools = $('#testTools');
+    const tools = $(claim ? '#claimBox' : '#testTools');
     if (!tools || tools.disabled) return;
-    const request = AdminPanel.request(a.slice('admin-'.length));
+    const request = claim
+      ? { code: $('#redeemCode').value.trim() }
+      : AdminPanel.request(a.slice('admin-'.length));
     if (!request) return;
     const current = account;
     tools.disabled = true;
@@ -517,7 +558,9 @@ const League = (() => {
       if (account !== current || !tools.isConnected || (current.dirty && !conflict)) return;
       const before = packed(),
         revision = current.revision;
-      const row = conflict ? { conflict: true } : await api('admin', { revision, ...request });
+      const row = conflict
+        ? { conflict: true }
+        : await api(claim ? 'redeem' : 'admin', { revision, ...request });
       if (account !== current) return;
       if (row.conflict || current.revision !== revision || before !== packed() || game) {
         conflict = true;
@@ -528,6 +571,10 @@ const League = (() => {
         return;
       }
       adopt(row, current.key);
+      if (claim) {
+        sound.coin();
+        return tools.isConnected ? redeemed(row.gift) : toast('Hadiah ditambahkan ke koleksi.');
+      }
       if (tools.isConnected) {
         const top = $('.panelBody', panel).scrollTop;
         AdminPanel.render();
@@ -544,7 +591,8 @@ const League = (() => {
     if (acting) return;
     acting = true;
     try {
-      if (a === 'admin' || a.startsWith('admin-')) return await adminAction(a);
+      if (a === 'redeem') return redeemPanel();
+      if (a === 'claimCode' || a === 'admin' || a.startsWith('admin-')) return await accountReward(a);
       if (a === 'hub') return await hub();
       if (a === 'board') return await boardTable();
       if (a === 'queue') return await search();

@@ -98,6 +98,11 @@ const Talk = (() => {
       '</header>' +
       '<div id="talkRoster"></div><div id="talkVoice"></div>' +
       '<div id="talkLog" role="log" aria-live="polite" aria-label="Pesan ruang"></div>' +
+      '<div class="emoteRow" aria-label="Emote">' +
+      ['😂', '👏', '🔥', '😭', '😎', '😱', '🙏', '❤️']
+        .map((emoji, i) => button('emote' + i, 'Kirim ' + emoji, emoji))
+        .join('') +
+      '</div>' +
       '<div class="talkQuick">' +
       ['Halo!', 'Ayo mulai!', 'Keren!', 'GG!'].map((str, i) => button('quick' + i, str, str)).join('') +
       '</div>' +
@@ -185,6 +190,7 @@ const Talk = (() => {
           return (
             '<article class="' +
             (mine ? 'mine' : 'theirs') +
+            (x.emote ? ' emote' : '') +
             '">' +
             (mine ? '' : avatar(x.hero)) +
             '<div><small><b>' +
@@ -277,10 +283,28 @@ const Talk = (() => {
     }
     clock();
   }
+  function bubble(line) {
+    const el = $$('.score')[line.seat];
+    if (!el || !online || game.phase === 'deal' || game.phase === 'end' || document.hidden) return;
+    const b = el.getBoundingClientRect();
+    $('#emote' + line.seat)?.remove();
+    const node = document.createElement('span');
+    node.id = 'emote' + line.seat;
+    node.className = 'emoteBubble';
+    node.textContent = line.text;
+    node.setAttribute('aria-label', line.name + ' ' + line.text);
+    node.style.left = b.left + b.width / 2 + 'px';
+    node.style.top = (b.top > innerHeight / 2 ? b.top - 32 : b.bottom + 30) + 'px';
+    document.body.append(node);
+    setTimeout(() => node.remove(), 2600);
+  }
   function receive(view) {
     if (!room || !view || view.v < (room.view?.v ?? -1)) return;
     const { muted, voice } = room;
     if (visible()) room.readThrough = view.v;
+    if (room.view && !visible())
+      for (const x of view.lines)
+        if (x.emote && x.n > room.view.v && !muted.has(x.from) && view.serverTime - x.at < 6000) bubble(x);
     room.view = view;
     room.refreshAt = view.refreshMs ? Date.now() + view.refreshMs : Infinity;
     if (!visible())
@@ -314,17 +338,23 @@ const Talk = (() => {
   function stop() {
     close();
     room?.voice.stop();
+    for (const el of $$('.emoteBubble')) el.remove();
     for (const dock of $$('.talkDock')) dock.remove();
     room = null;
   }
-  async function say(text, typed) {
+  async function say(text, typed, emote = false) {
     const session = room;
     if (session.sending || !text.trim()) return;
     session.sending = true;
     const submit = $('#talkCompose button');
     submit.disabled = true;
     try {
-      await session.send({ op: 'say', text, call: session.voice.call });
+      const reply = await session.send({ op: emote ? 'emote' : 'say', text, call: session.voice.call });
+      if (emote && room === session && visible() && online && game.phase !== 'deal') {
+        const line = reply.talk?.lines.findLast((x) => x.emote && x.from === reply.talk.me);
+        close();
+        if (line) bubble(line);
+      }
       if (room !== session) return;
       if (typed && room.draft === text) {
         room.draft = '';
@@ -347,6 +377,7 @@ const Talk = (() => {
       { voice, muted } = room;
     if (key === 'open') return open(el);
     if (key === 'close') return close();
+    if (key.startsWith('emote')) return say(el.textContent, false, true);
     if (key.startsWith('quick')) return say(el.textContent, false);
     if (key === 'join') return voice.join();
     if (key === 'leave') return voice.stop(true);

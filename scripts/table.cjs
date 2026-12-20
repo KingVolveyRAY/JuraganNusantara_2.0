@@ -35,19 +35,21 @@ async function test() {
     console.log('PASS Pass bulanan · 100 level · 5 gacha bonus · klaim tersimpan sekali');
     await p.evaluate(async () => {
       P.mode = 'friends';
-      P.count = 4;
+      P.count = 6;
       P.activeTheme = 'kawah';
       P.selectedDice = 'merak';
-      P.friends = ['kebo', 'sri', 'antaboga'];
+      P.friends = ['kebo', 'sri', 'antaboga', 'jabar', 'zeus'];
       await startGame(true);
     });
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       await tap('card:' + i);
       await p.waitForFunction(() => !busy);
     }
     assert.equal(await p.locator('#journal,.round').count(), 0);
     for (const [width, height] of [
       [1357, 688],
+      [1280, 820],
+      [1024, 768],
       [390, 844],
       [844, 390],
       [320, 600],
@@ -73,7 +75,8 @@ async function test() {
             width: $('#wood').width,
           };
         });
-        assert.deepEqual(check.positions, [
+        assert.equal(check.positions.length, 6);
+        assert.deepEqual(check.positions.slice(0, 4), [
           [true, false],
           [false, false],
           [true, true],
@@ -87,7 +90,7 @@ async function test() {
       }
     }
     console.log(
-      'PASS kamera 3D · 4 ukuran layar · 4 sudut · 28 petak dapat diketuk sebelum dan sesudah rotasi',
+      'PASS kamera 3D · 6 ukuran layar · 4 sudut · 28 petak dapat diketuk sebelum dan sesudah rotasi',
     );
     await p.evaluate(() => {
       game.p.pos = 17;
@@ -98,6 +101,25 @@ async function test() {
     await tap('market:1');
     await p.waitForFunction(() => !busy);
     assert.equal(await p.evaluate((id) => game.players[id].cargo, id), 300000);
+    const monuments = await p.evaluate(async () => {
+      const previous = structuredClone(game.tiles);
+      const cities = game.tiles.filter((t) => t.type === 'city');
+      for (const t of cities) {
+        t.owner = 0;
+        t.level = 3;
+      }
+      drawTiles();
+      await Promise.all($$('#monuments img').map((x) => x.decode()));
+      const result = [
+        $$('#monuments img').length,
+        $$('#landLabels strong').filter((x) => x.textContent && x.offsetHeight).length,
+      ];
+      game.tiles = previous;
+      drawTiles();
+      return result;
+    });
+    assert.deepEqual(monuments, [16, 16]);
+    console.log('PASS 16 landmark dan 16 nama daerah tetap terlihat');
     const counts = await p.evaluate(async () => {
       let dual = 0;
       for (const d of Data.dice) {
@@ -116,14 +138,16 @@ async function test() {
       }
       return [Data.dice.length, dual];
     });
-    assert.deepEqual(counts, [16, 11]);
-    console.log('PASS Pasar Rempah · 16 animasi dadu · hasil kedua figur UR/EX sesuai angka');
+    assert.deepEqual(counts, [17, 12]);
+    console.log('PASS Pasar Rempah · 17 animasi dadu · hasil kedua figur UR/EX sesuai angka');
     await tap('roll');
     await p.waitForFunction(() => !busy);
     const result = await p.evaluate(async () => {
       const start = P.xp;
+      // Majukan simulasi hingga eliminasi terakhir, lalu periksa alur hadiah lewat UI.
       let n = 0;
-      while (game.phase !== 'end' && n++ < 500) await sendAction(...game.auto());
+      while (game.phase !== 'end' && n++ < 1000) game.act(...game.auto());
+      refresh();
       const end = P.xp;
       refresh();
       return [game.phase, end - start, P.xp - end, !!$('.matchXp')];
@@ -133,7 +157,7 @@ async function test() {
     assert.equal(result[2], 0);
     assert(result[3]);
     assert.deepEqual(errors, []);
-    console.log('PASS laga lokal 4 pemain · kartu → lempar → hasil · XP pemain sekali');
+    console.log('PASS laga lokal 6 pemain · kartu → lempar → hasil · XP pemain sekali');
   } finally {
     await browser.close();
   }

@@ -91,28 +91,47 @@
   color: white;
   text-shadow: 0 1px #581285;
 }
-.plot.owned strong,
-.plot.owned small {
-  color: #fff;
-  text-shadow:
-    0 1px 2px #001328,
-    0 0 3px #001328;
+/* Teks petak milik pemain dirender di lapisan di atas pion. */
+.plot.owned > * {
+  visibility: hidden;
 }
-.plot.owned strong {
-  display: none;
+#monuments,
+#landLabels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-.plot.owned {
-  padding-top: calc(var(--tall) * 0.3);
-  flex-direction: row;
-  gap: 0.25em;
+#monuments {
+  z-index: 2;
 }
-.plot.owned em {
-  font-style: normal;
-  font-size: 0.78em;
+#monuments img {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 2px 2px #261208aa);
+}
+#landLabels {
+  z-index: 7;
+}
+#landLabels span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  line-height: 1.04;
+  font-weight: 1000;
+  background: #06182ef5;
   color: white;
-  background: #001d34b8;
-  border-radius: 0.32em;
-  padding: 0.14em;
+  box-shadow: 0 0 0 1px var(--pc);
+  border-radius: 0.4em;
+  padding: 0.12em 0.28em;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px #000;
+}
+#landLabels small {
+  color: color-mix(in srgb, var(--pc) 32%, white);
+  font-size: 0.83em;
 }
 .plot.long strong {
   letter-spacing: -0.04em;
@@ -584,4 +603,76 @@
     left: 65%;
     bottom: 37%;
   }
+}
+
+.score:nth-child(n + 5) {
+  top: calc(var(--top) + 5.2em);
+}
+.hand:has(:nth-child(5)) .orderCard {
+  width: min(14%, 26dvh);
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #scores:has(:nth-child(5)) .score {
+    font-size: 0.87em;
+    min-height: 3.85em;
+    width: 18.4vw;
+  }
+  .score:nth-child(n + 5) {
+    top: calc(var(--top) + 4.4em);
+  }
+}
+@media (max-aspect-ratio: 1.05) {
+  #scores:has(:nth-child(5)) .score {
+    width: 31vw;
+    font-size: 0.89em;
+    padding: 0.33em;
+    gap: 0.25em;
+    min-height: 4em;
+  }
+  #scores:has(:nth-child(5)) .propCount {
+    display: none;
+  }
+  #scores:has(:nth-child(5)) .avatar {
+    width: 2.55em;
+    height: 2.55em;
+  }
+  #scores:has(:nth-child(5)) .score:nth-child(-n + 2),
+  #scores .score:nth-child(5) {
+    top: calc(var(--top) + 4.1em);
+    bottom: auto;
+  }
+  #scores:has(:nth-child(5)) .score:nth-child(3),
+  #scores:has(:nth-child(5)) .score:nth-child(4),
+  #scores .score:nth-child(6) {
+    top: auto;
+    bottom: calc(var(--bottom) + 8.88em);
+  }
+  .score:nth-child(n + 5) {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+  .hand:has(:nth-child(5)) {
+    flex-wrap: wrap;
+    gap: 2vh 3vw;
+  }
+  .hand:has(:nth-child(5)) .orderCard {
+    width: min(25vw, 17dvh);
+  }
+}
+@media (max-width: 555px) {
+  #landLabels small {
+    display: none;
+  }
+  #landLabels span {
+    padding: 0.2em 0.22em;
+  }
+}
+#app:has(#shroud:not([hidden])) .boardHud {
+  visibility: hidden;
+}
+#shroud .dealMenu {
+  top: max(2dvh, env(safe-area-inset-top));
+  left: max(2.5vw, env(safe-area-inset-left));
+  --round: clamp(33px, 5dvh, 46px);
 }

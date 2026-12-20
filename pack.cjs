@@ -10,6 +10,7 @@ for (const file of fs.readdirSync(path.join(__dirname, 'assets'))) {
 }
 const preload = `<script>
 window.PACK=Object.create(null);
+window.JN_VOICES=${JSON.stringify(Object.fromEntries(fs.readdirSync(path.join(__dirname, 'assets/voices')).map((file) => [file.slice(0, -4), 'data:audio/mpeg;base64,' + bytes('assets/voices/' + file).toString('base64')])))};
 window.JN_MATCH='data:audio/mpeg;base64,${bytes('assets/jejak.mp3').toString('base64')}';
 window.JN_TRACK='data:audio/mpeg;base64,${bytes('assets/layar.mp3').toString('base64')}';
 for(const [name,src] of Object.entries(${JSON.stringify(assets)})){

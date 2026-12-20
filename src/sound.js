@@ -1,6 +1,14 @@
 // Satu pemutar untuk kedua lagu. Jalur musik dan efek memiliki gain terpisah.
 const sound = (() => {
   const urls = { lobby: window.JN_TRACK || 'assets/layar.mp3', match: window.JN_MATCH || 'assets/jejak.mp3' };
+  const speech = document.createElement('audio');
+  function speak(id) {
+    if (!effectsOn || !levels.fx || paused || document.hidden || !Object.hasOwn(Data.hero, id)) return;
+    speech.src = window.JN_VOICES?.[id] || 'assets/voices/' + id + '.mp3';
+    speech.volume = effectBus ? 1 : effectLevel();
+    duck(1.4);
+    speech.play().catch(() => {});
+  }
   const track = new Audio();
   track.loop = true;
   track.preload = 'none';
@@ -38,6 +46,7 @@ const sound = (() => {
     else track.volume = level;
   }
   function update() {
+    if (!effectsOn || paused || document.hidden || !levels.fx) speech.pause();
     mix();
     if (!started || !musicOn || paused || document.hidden || !levels[loaded]) {
       track.pause();
@@ -52,6 +61,11 @@ const sound = (() => {
       effectBus = ctx.createGain();
       effectBus.gain.value = effectLevel();
       effectBus.connect(ctx.destination);
+      if (location.protocol !== 'file:' || window.PACK) {
+        try {
+          ctx.createMediaElementSource(speech).connect(effectBus);
+        } catch {}
+      }
       // Aset di file:// dapat ditolak saat masuk ke Web Audio karena batas asal berkas.
       if (location.protocol !== 'file:' || window.PACK) {
         try {
@@ -73,6 +87,7 @@ const sound = (() => {
     update();
   }
   function setScene(next) {
+    speech.pause();
     if (scene === next) return;
     scene = next;
     clearTimeout(swap);
@@ -266,6 +281,7 @@ const sound = (() => {
   );
   return {
     ...effects,
+    speak,
     start,
     setScene,
     conversation(enabled) {

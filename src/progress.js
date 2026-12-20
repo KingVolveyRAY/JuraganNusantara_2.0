@@ -125,7 +125,7 @@ const Progress = ((D) => {
     if (!['coins', 'gems'].includes(cur) || !['chars', 'dice', 'maps'].includes(type)) return false;
     const catalog = type === 'chars' ? D.characters : type === 'dice' ? D.dice : D.maps;
     const item = catalog.find((x) => x.id === id);
-    if (!item || !['R', 'SR', 'SSR'].includes(item.rar)) return false;
+    if (!item || !['R', 'SR', 'SSR', 'TOKOH'].includes(item.rar)) return false;
     if (type === 'dice' ? p.ownedDice.includes(id) : type === 'chars' ? p.ownedChars[id] : p.ownedMaps[id])
       return false;
     const cost = cur === 'coins' ? item.buyCoins : item.buyGems;
@@ -183,7 +183,7 @@ const Progress = ((D) => {
     };
     out.urPity = Object.fromEntries(
       Object.keys(D.pools)
-        .filter((k) => k !== 'season')
+        .filter((k) => k !== 'season' && k !== 'saga')
         .map((k) => [k, safeN(p.urPity?.[k], D.urLimit - 1)]),
     );
     if (typeof p.pass?.id === 'string') {

@@ -352,7 +352,7 @@ const Data = (() => {
       name: 'Bogor',
       cost: 145000,
       lm: 'kujang',
-      lmName: 'Tugu Kujang',
+      lmName: 'Istana Bogor',
     },
     {
       id: 9,
@@ -389,7 +389,7 @@ const Data = (() => {
       name: 'Surabaya',
       cost: 190000,
       lm: 'pahlawan',
-      lmName: 'Tugu Pahlawan',
+      lmName: 'Patung Suro dan Boyo',
     },
     {
       id: 13,
@@ -401,7 +401,7 @@ const Data = (() => {
       name: 'Malang',
       cost: 200000,
       lm: 'tugumalang',
-      lmName: 'Tugu Malang',
+      lmName: 'Candi Singosari',
     },
     {
       id: 14,
@@ -424,7 +424,7 @@ const Data = (() => {
       name: 'Banyuwangi',
       cost: 215000,
       lm: 'ijen',
-      lmName: 'Kawah Ijen',
+      lmName: 'Patung Gandrung',
     },
     {
       id: 16,
@@ -449,7 +449,7 @@ const Data = (() => {
       name: 'Makassar',
       cost: 230000,
       lm: 'phinisi',
-      lmName: 'Menara Phinisi',
+      lmName: 'Benteng Rotterdam',
     },
     {
       id: 19,
@@ -473,7 +473,7 @@ const Data = (() => {
       name: 'Lombok',
       cost: 265000,
       lm: 'lombok',
-      lmName: 'Masjid Hubbul Wathan',
+      lmName: 'Lumbung Sasak',
     },
     {
       id: 21,
@@ -496,7 +496,7 @@ const Data = (() => {
       name: 'Ambon',
       cost: 280000,
       lm: 'ambon',
-      lmName: 'Jembatan Merah Putih',
+      lmName: 'Gong Perdamaian',
     },
     {
       id: 23,
@@ -825,6 +825,93 @@ const Data = (() => {
       'Napas Bumi',
       'Dapat 90 ribu saat dadu genap. Harta naga bertambah 80 ribu.',
     ],
+    ['genderuwo', 'Genderuwo', 'SSR', 'Jawa', 'Penunggu Beringin', 'Sewa kota bertambah 55 ribu.'],
+    ['wewe', 'Wewe Gombel', 'SSR', 'Semarang', 'Selendang Kabut', 'Bayar sewa 18% lebih murah.'],
+    ['tuyul', 'Tuyul', 'SSR', 'Cerita rakyat Jawa', 'Kantong Gaib', 'Dapat 55 ribu setiap lemparan ganjil.'],
+    ['banaspati', 'Banaspati', 'SSR', 'Jawa', 'Bola Bara', 'Dapat 115 ribu saat dadu kembar.'],
+    ['kuyang', 'Kuyang', 'SSR', 'Kalimantan', 'Terbang Malam', 'Terima 85 ribu saat melangkah 9 atau lebih.'],
+    ['jabar', 'Gubernur Jabar', 'TOKOH', 'Karikatur · Indonesia', 'Gotong Royong', 'Biaya bangun turun 28%.'],
+    [
+      'sawit',
+      'Raja Sawit',
+      'TOKOH',
+      'Karikatur · Indonesia',
+      'Panen Raya',
+      'Bonus 210 ribu setiap melewati Mulai.',
+    ],
+    [
+      'kayu',
+      'Tukang Kayu Ijazah Asli',
+      'TOKOH',
+      'Karikatur · Indonesia',
+      'Pahat Emas',
+      'Sewa hotel dan landmark naik 35%.',
+    ],
+    [
+      'kerja',
+      '19jt Pekerjaan',
+      'TOKOH',
+      'Karikatur · Indonesia',
+      'Kurir Cepat',
+      'Modal awal bertambah 275 ribu.',
+      105000,
+      2100,
+    ],
+    [
+      'situs',
+      'Pencari Situs',
+      'TOKOH',
+      'Karikatur · Indonesia',
+      'Jejak Harta',
+      'Dapat 95 ribu saat melangkah 6 sampai 8.',
+      120000,
+      2400,
+    ],
+    [
+      'jendral',
+      'Mayor Jendral',
+      'TOKOH',
+      'Karikatur · Indonesia',
+      'Benteng Baja',
+      'Potongan sewa 22%.',
+      135000,
+      2700,
+    ],
+    [
+      'sekretaris',
+      'Sekretaris Presiden',
+      'TOKOH',
+      'Karikatur · Indonesia',
+      'Surat Kilat',
+      'Dapat 80 ribu setiap lemparan genap.',
+      150000,
+      3000,
+    ],
+    [
+      'athena',
+      'Athena',
+      'DEWA',
+      'Olimpus · Yunani',
+      'Perisai Aegis',
+      'Sewa turun 25% dan biaya bangun turun 15%.',
+    ],
+    ['hades', 'Hades', 'DEWA', 'Dunia bawah · Yunani', 'Gerbang Arwah', 'Sewa semua properti meningkat 32%.'],
+    [
+      'poseidon',
+      'Poseidon',
+      'DEWA',
+      'Laut Aegea · Yunani',
+      'Arus Trisula',
+      'Dapat 12 ribu per langkah dadu. Sewa wisata naik 60%.',
+    ],
+    [
+      'zeus',
+      'Zeus',
+      'DEWA',
+      'Raja Olimpus · Yunani',
+      'Petir Penguasa',
+      'Dapat 15 ribu per langkah dadu, tambahan 180 ribu saat kembar, dan sewa milikmu naik 25%.',
+    ],
   ].map(([id, name, rar, region, skill, perk, buyCoins, buyGems]) => ({
     id,
     name,
@@ -884,6 +971,36 @@ const Data = (() => {
       ['kawah', 'Gua Antaboga', 'EX', 'Dadu kembar membawa 100 ribu dari gua kristal.'],
     ].map(([id, name, rar, desc]) => ({ id, art: id, name, rar, desc })),
   );
+  DICE_SKINS.push({
+    id: 'penyu',
+    name: 'Penyu Surya',
+    rar: 'EX',
+    baseHex: '#092972',
+    rimHex: '#ffce55',
+    pipHex: '#fff6c1',
+    amount: 90000,
+    trigger: 'even',
+    perk: 'Jumlah genap memberi bonus 90 ribu.',
+    redeem: true,
+  });
+  const landmarks = {
+    1: 'lmmedan',
+    2: 'lmampera',
+    4: 'lmleuit',
+    6: 'lmsate',
+    8: 'lmbogor',
+    9: 'lmyogya',
+    11: 'lmsolo',
+    12: 'lmsura',
+    13: 'lmcandi',
+    15: 'lmgandrung',
+    18: 'lmfort',
+    19: 'lmmadu',
+    20: 'lmlumbung',
+    22: 'lmgong',
+    26: 'lmmonas',
+    27: 'lmpura',
+  };
   const groups = {
     sumatera: '#fb8037',
     jabar: '#26d2dc',
@@ -914,7 +1031,7 @@ const Data = (() => {
     const pick = (arr) => arr[((idx % arr.length) + arr.length) % arr.length];
     const [name, hero, mapId] = pick(festival);
     const charm = pick(PENDANTS.filter((x) => x.rar === 'EX')).id;
-    const dice = pick(DICE_SKINS.filter((x) => x.rar === 'EX')).id;
+    const dice = pick(DICE_SKINS.filter((x) => x.rar === 'EX' && !x.redeem)).id;
     const ur = pick([
       'pahit',
       'hijau',
@@ -959,7 +1076,15 @@ const Data = (() => {
   }
   // Tiap kategori punya biaya dan jaminan terpisah. Jaminan UR reguler tidak kedaluwarsa.
   const urLimit = 40;
+  const sagaRates = { 1: [70, 20, 9, 1], 5: [62, 22, 14, 2], 10: [50, 25, 22, 3] };
+  const sagaGroups = [
+    ['genderuwo', 'wewe', 'tuyul', 'banaspati', 'kuyang'],
+    ['jabar', 'sawit', 'kayu'],
+    ['athena', 'hades', 'poseidon'],
+    ['zeus'],
+  ];
   const pools = {
+    saga: { name: 'Saga', coins: 6000, gems: 120, art: ['jabar', 'zeus'], prizes: 'Hantu · Tokoh · Dewa' },
     chars: {
       name: 'Karakter',
       coins: 2400,
@@ -1055,6 +1180,17 @@ const Data = (() => {
     if (!Number.isFinite(cost) || !Number.isSafeInteger(profile[currency]) || profile[currency] < cost)
       return [];
     profile[currency] -= cost;
+    if (type === 'saga')
+      return Array.from({ length: n }, () => {
+        let v = rng() * 100;
+        const tier = sagaRates[n].findIndex((w) => (v -= w) < 0);
+        const id = randomItem(sagaGroups[tier], rng);
+        return grant(
+          profile,
+          'chars',
+          characters.find((x) => x.id === id),
+        );
+      });
     const special = type === 'season',
       event = { ...season(now), featured: special },
       weights = (special ? specialRates : rates)[n],
@@ -1083,6 +1219,8 @@ const Data = (() => {
   }
   return {
     pools,
+    sagaRates,
+    landmarks,
     urLimit,
     specialRates,
     levels,

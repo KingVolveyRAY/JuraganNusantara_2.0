@@ -1,6 +1,11 @@
 'use strict';
 // Tiap giliran dikonfirmasi server. Klien menayangkan peristiwa berurutan sebelum mengambil giliran selanjutnya.
 const rooms = (() => {
+  const slot = 'juragan-room-v1';
+  const saved = () => Storage.read(slot);
+  const forget = (code) => {
+    if (saved()?.code === code) Storage.write(slot, null);
+  };
   let room = null,
     timer = 0,
     generation = 0,
@@ -124,7 +129,11 @@ const rooms = (() => {
       if (token !== generation) return;
       failures = 0;
       if (!room) {
-        const session = (room = { key: response.key, code: response.code, seat: response.seat });
+        const session = (room = {
+          key: response.key || params.key,
+          code: response.code,
+          seat: response.seat,
+        });
         Talk.attach((data) => post({ ...session, action: 'talk', ...data }), response.talk);
       } else Talk.receive(response.talk);
       room.seat = response.seat;
@@ -135,7 +144,10 @@ const rooms = (() => {
       const frame = response.frame;
       if (!frame || (game && frame.state.seq <= game.seq)) return;
       const next = Engine.Game.restore(frame.state);
-      if (next.phase === 'end') Talk.stop();
+      if (next.phase === 'end') {
+        Talk.stop();
+        forget(room.code);
+      } else if (!game) Storage.write(slot, room);
       if (!game) await enterGame(next, 'online', room);
       else {
         game = next;
@@ -147,12 +159,29 @@ const rooms = (() => {
       }
     } catch (err) {
       if (token !== generation) return;
+      if (action === 'resume' && /tidak ditemukan|berakhir/.test(err.message)) {
+        forget(params.code);
+        mode();
+      }
       if (action === 'move') {
         busy = false;
         refresh();
       }
       if (action !== 'poll' || ++failures === 2) toast(err.message || 'Koneksi terganggu');
       if (/tidak ditemukan|berakhir/.test(err.message) && room) {
+        if (
+          game &&
+          !game.players[room.seat].bot &&
+          saved()?.key === room.key &&
+          /berakhir/.test(err.message)
+        ) {
+          busy = false;
+          leave();
+          leaveGame();
+          mode();
+          return;
+        }
+        forget(room.code);
         leave();
         if (game) leaveGame();
         else closePanel();
@@ -166,6 +195,7 @@ const rooms = (() => {
     }
   }
   function action(key) {
+    if (key === 'resume' && saved() && !room && !game) return request('resume', { ...saved(), seq: -1 });
     if (key === 'start') return request('start');
     const code = $('#joinCode')?.value.trim().toUpperCase();
     if (key === 'join' && !/^[A-Z0-9]{6}$/.test(code)) return toast('Masukkan 6 karakter kode ruang.');
@@ -175,7 +205,7 @@ const rooms = (() => {
     if (room)
       fetch('/api/room', {
         method: 'POST',
-        body: JSON.stringify({ ...room, action: 'leave' }),
+        body: JSON.stringify({ ...room, action: game && game.phase !== 'end' ? 'away' : 'leave' }),
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
       }).catch(() => {});
@@ -189,5 +219,5 @@ const rooms = (() => {
     disconnect();
     room = null;
   }
-  return { open, leave, disconnect, action, move: (cmd, val) => request('move', { cmd, val }) };
+  return { saved, open, leave, disconnect, action, move: (cmd, val) => request('move', { cmd, val }) };
 })();

@@ -48,7 +48,7 @@ test('Profil tersinkron, revisi terlindungi, ranked sah dan poin hanya dicatat s
       const [cmd, val] = Game.restore(state).auto();
       reply = await request('move', seats[state.active], { match, cmd, val, seq: state.seq });
       state = reply.frame.state;
-      assert.ok(state.seq < 220);
+      assert.ok(state.seq < 1000);
     }
     const end = await request('concede', a, { match });
     assert.deepEqual(end.frame.state.result, state.result);

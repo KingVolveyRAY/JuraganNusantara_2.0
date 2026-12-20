@@ -501,3 +501,67 @@
     animation: none;
   }
 }
+.emoteRow {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 0.16em;
+  padding: 0.45em 0.55em 0;
+}
+.emoteRow button {
+  flex: 1;
+  font-size: 1.52em;
+  padding: 0.2em 0.04em;
+  background: #062642;
+  border-radius: 0.5em;
+}
+.emoteRow button:hover {
+  background: #185375;
+}
+#talkLog article.emote p {
+  font-size: 1.85em;
+  padding: 0.1em 0.35em;
+}
+.emoteBubble {
+  position: fixed;
+  z-index: 55;
+  pointer-events: none;
+  background: #fff7dd;
+  border-radius: 50%;
+  padding: 5px;
+  line-height: 1;
+  font-size: clamp(27px, 4vw, 40px);
+  box-shadow:
+    0 3px 0 #ecad52,
+    0 6px 12px #00172aaa;
+  translate: -50% -50%;
+  animation: cheer 0.32s ease-out;
+}
+@keyframes cheer {
+  from {
+    scale: 0.15;
+    rotate: -20deg;
+  }
+  70% {
+    scale: 1.24;
+    rotate: 10deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emoteBubble {
+    animation: none;
+  }
+}
+#talkRoster:has(:nth-child(5)) {
+  gap: 0.24em;
+  font-size: 0.87em;
+}
+@media (max-width: 500px) {
+  #talkRoster:has(:nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: stretch;
+  }
+  #talkRoster:has(:nth-child(5)) .talkPlayer {
+    max-width: none;
+  }
+}

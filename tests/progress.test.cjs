@@ -95,7 +95,7 @@ test('Peluang UR dan EX, jaminan per paket dan semua katalog UR', () => {
       p.gems = 1500;
       const draws = D.draw(p, type, 'gems', n, () => 0, at);
       assert.equal(draws.length, n);
-      assert.equal(draws.at(-1).rar, n === 5 ? 'SR' : 'SSR');
+      assert.equal(draws.at(-1).rar, type === 'saga' ? 'SSR' : n === 5 ? 'SR' : 'SSR');
       assert.equal(p.gems, 1500 - D.price(type, 'gems', n));
     }
   }
@@ -149,13 +149,14 @@ test('Katalog dan aturan pembelian menolak seluruh UR dan EX tanpa mengubah sald
   assert.equal(profile.coins, 10700);
   assert.ok(profile.ownedDice.includes('zamrud'));
 });
-test('Biaya berbeda untuk lima kategori, dana kurang tidak membayar atau mengubah jaminan', () => {
+test('Biaya berbeda untuk enam kategori, dana kurang tidak membayar atau mengubah jaminan', () => {
   const prices = {
     pendants: [1500, 30],
     chars: [2400, 48],
     dice: [3200, 64],
     maps: [4000, 80],
     season: [4800, 96],
+    saga: [6000, 120],
   };
   for (const [type, amounts] of Object.entries(prices)) {
     for (const [i, cur] of ['coins', 'gems'].entries())
@@ -223,7 +224,7 @@ test('Gacha Dadu mengutamakan UR unik, peta tersimpan, dan pemilik lama tetap bi
   assert.ok(P.clean(fresh).ownedMaps.borneo);
 });
 
-test('Festival 15 hari WIB mencakup semua EX dan tokoh UR tanpa putus', () => {
+test('Festival 15 hari WIB mencakup semua EX musiman dan tokoh UR tanpa putus', () => {
   const ex = new Set(),
     ur = new Set();
   let now = +D.season(at).ends;
@@ -244,8 +245,8 @@ test('Festival 15 hari WIB mencakup semua EX dan tokoh UR tanpa putus', () => {
     now = +e.ends;
   }
   for (const [list, total, nUR, nEX] of [
-    [D.characters, 35, 11, 5],
-    [D.dice, 16, 8, 3],
+    [D.characters, 51, 11, 5],
+    [D.dice, 17, 8, 4],
     [D.maps, 10, 4, 4],
     [D.pendants, 21, 6, 7],
   ]) {
@@ -253,6 +254,10 @@ test('Festival 15 hari WIB mencakup semua EX dan tokoh UR tanpa putus', () => {
     assert.equal(list.filter((x) => x.rar === 'UR').length, nUR);
     assert.equal(list.filter((x) => x.rar === 'EX').length, nEX);
     for (const o of list.filter((x) => x.rar === 'EX')) {
+      if (o.redeem) {
+        assert.equal(ex.has(o.id), false);
+        continue;
+      }
       assert(ex.has(o.id));
       assert(+D.nextEvent(o.id, at) <= at + 7 * 15 * 86400000);
     }

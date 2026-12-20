@@ -11,7 +11,12 @@ const rp = Engine.rp;
 const short = (n) =>
   n >= 1e6 ? String(+(n / 1e6).toFixed(2)).replace('.', ',') + ' jt' : Math.round(n / 1000) + ' rb';
 const art = (name) => {
-  if (/^jump_(pahit|hijau|kebo|katak|bidara|sri|blorong|antaboga)$/.test(name)) name = name.slice(5);
+  if (
+    /^jump_(jabar|sawit|kayu|kerja|situs|jendral|sekretaris|genderuwo|wewe|tuyul|banaspati|kuyang|athena|hades|poseidon|zeus|pahit|hijau|kebo|katak|bidara|sri|blorong|antaboga)$/.test(
+      name,
+    )
+  )
+    name = name.slice(5);
   return window.PACK?.[name] || new URL('assets/' + name + '.webp', document.baseURI).href;
 };
 const img = (name, cls = '', alt = '') =>
@@ -158,9 +163,10 @@ const defaultState = {
   quiet: false,
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   resume: null,
-  friends: ['kancil', 'nyai', 'komo'],
+  friends: ['kancil', 'nyai', 'komo', 'gatotkaca', 'kancil'],
 };
 const P = { ...defaultState, ...(prev || legacy) };
+P.friends = defaultState.friends.map((id, i) => (Data.hero[P.friends?.[i]] ? P.friends[i] : id));
 for (const key of ['lobbyVolume', 'matchVolume', 'effectVolume'])
   if (!Number.isInteger(P[key]) || P[key] < 0 || P[key] > 100) P[key] = defaultState[key];
 P.ownedChars = { ...defaultState.ownedChars, ...P.ownedChars };

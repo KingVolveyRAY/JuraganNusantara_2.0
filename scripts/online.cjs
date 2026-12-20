@@ -83,6 +83,14 @@ async function test() {
     const noop = await send(second, { ...sessions[1 - seat], action: 'poll', seq: 3 });
     assert.equal(noop.frame, undefined);
     console.log('PASS giliran ilegal ditolak · aksi ganda 200/400 · roll → poll seq=3 identik');
+    const emote = await send(origin, { ...sessions[0], action: 'talk', op: 'emote', text: '👏' });
+    assert.equal(emote.talk.lines.at(-1).seat, 0);
+    const guest = sessions[1 - seat];
+    await send(second, { ...guest, action: 'away' });
+    const back = await send(origin, { ...guest, action: 'resume' });
+    assert(back.frame.reset && !back.frame.state.players[guest.seat].bot);
+    assert.equal(back.frame.state.seq, 3);
+    console.log('PASS emote · keluar dan lanjut pada seq=3');
     if (process.env.CHECK_DB === '1') {
       const { connection } = require('../lib/db.cjs');
       const [row] = await connection()(

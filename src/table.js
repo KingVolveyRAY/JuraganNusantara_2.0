@@ -186,7 +186,7 @@ const Table3D = (() => {
         0.8,
       );
     }
-    if (owned) {
+    if (owned && t.level < 3) {
       // Rumah panggung, atap bersusun, dan bubungan emas di lokasi pemilik.
       const offset = Math.sign(x * cos - z * sin) * 0.09;
       const a = x - sin * 0.11 + offset * cos,
@@ -243,6 +243,28 @@ const Table3D = (() => {
     const label = el.querySelector('strong');
     const value = narrow ? compact[t.name] || name : name;
     if (label.textContent !== value) label.textContent = value;
+    if (owned) {
+      const tag = $('#land' + t.id, stage);
+      const lm = $('#monument' + t.id, stage);
+      const offset = size * tilt;
+      if (tag) {
+        const strong = tag.querySelector('strong');
+        if (strong.textContent !== value) strong.textContent = value;
+        Object.assign(tag.style, {
+          left: c.x + 'px',
+          top: c.y + offset * 0.235 + 'px',
+          fontSize:
+            Math.min(font * (narrow ? 0.98 : 0.84), (size * 0.94) / Math.max(4, value.length * 0.58)) + 'px',
+        });
+      }
+      if (lm)
+        Object.assign(lm.style, {
+          left: c.x + 'px',
+          top: c.y + offset * 0.07 + 'px',
+          width: size * 0.9 + 'px',
+          height: size * 0.83 + 'px',
+        });
+    }
     const polygon = roof
       .map((p) => p.x - c.x + size * 1.25 + 'px ' + (p.y - c.y + size * tilt * 1.25) + 'px')
       .join(',');
@@ -286,13 +308,15 @@ const Table3D = (() => {
     const a = points[tile];
     if (!a) return {};
     const group = solo ? [player] : game.players.filter((p) => !p.out && p.pos === tile);
+    const landmark = game.tiles[tile].level === 3;
     const dx =
+      (landmark ? a.size * 0.25 : 0) +
       (group.indexOf(player) - (group.length - 1) * 0.5) * a.size * Math.min(0.52, 1.63 / group.length);
     return {
       left: a.left + (dx / width) * 100 + '%',
-      top: a.top + '%',
-      width: a.size * 0.86 * (group.length > 1 ? 0.73 : 1) + 'px',
-      height: a.size * 0.87 * (group.length > 1 ? 0.73 : 1) + 'px',
+      top: a.top - (game.tiles[tile].owner != null ? ((a.size * 0.18) / height) * 100 : 0) + '%',
+      width: a.size * 0.86 * (group.length > 1 ? 0.73 : landmark ? 0.78 : 1) + 'px',
+      height: a.size * 0.87 * (group.length > 1 ? 0.73 : landmark ? 0.78 : 1) + 'px',
     };
   }
   function unmount() {

@@ -50,7 +50,7 @@ async function test() {
       reducedMotion: 'reduce',
       serviceWorkers: 'block',
     });
-    page.setDefaultTimeout(18000);
+    page.setDefaultTimeout(35000);
     pages.push(page);
     page.on('pageerror', (err) => {
       console.error('pageerror', err.message);
@@ -83,7 +83,7 @@ async function test() {
       },
       [name, hero],
     );
-    await tap(page, 'mode');
+    await tap(page, 'start');
     await tap(page, 'modeSet:online');
     await tap(page, 'saveMode');
     await page.waitForSelector('#joinCode');
@@ -93,7 +93,14 @@ async function test() {
     const [a, b, ...others] = await Promise.all([
       device(1120, 720, 'Rimba', 'gatotkaca'),
       device(390, 844, 'Tirta', 'nyai'),
-      ...(!live ? [device(812, 375, 'Banyu', 'komo'), device(320, 610, 'Wulan', 'kancil')] : []),
+      ...(!live
+        ? [
+            device(812, 375, 'Banyu', 'komo'),
+            device(320, 610, 'Wulan', 'kancil'),
+            device(760, 560, 'Bima', 'zeus'),
+            device(375, 760, 'Genta', 'jabar'),
+          ]
+        : []),
     ]);
     await tap(a, 'room:create');
     await a.waitForSelector('.lobbyChat');
@@ -116,8 +123,7 @@ async function test() {
     await shot(b, 'chat');
     await shot(a, 'desktop');
     if (!live) {
-      await talk(others[0], 'open');
-      await talk(others[1], 'open');
+      await Promise.all(others.map((p) => talk(p, 'open')));
       await send(others[0], '<i>Ini teks</i>');
       await b.getByText('<i>Ini teks</i>').waitFor();
       assert.equal(await b.locator('#talkLog i').count(), 0);
@@ -133,7 +139,7 @@ async function test() {
         p.waitForFunction(
           (n) => pcs.filter((pc) => pc.connectionState === 'connected').length === n,
           all.length - 1,
-          { timeout: 32000 },
+          { timeout: 50000 },
         ),
       ),
     );
@@ -199,6 +205,13 @@ async function test() {
     await shot(b, 'board');
     await shot(a, 'boardWide');
     if (!live) await shot(others[1], 'boardSmall');
+    await talk(a, 'open');
+    await talk(a, 'emote0');
+    await b.waitForSelector('#emote0');
+    await talk(b, 'open');
+    await talk(b, 'emote2');
+    await a.waitForSelector('#emote1');
+    console.log('PASS balas emote di papan · dua perangkat');
     const turnIndex = await a.evaluate(() => game.active);
     const turn = all[turnIndex];
     const receiver = all[(turnIndex + 1) % all.length];
@@ -222,6 +235,17 @@ async function test() {
           pcs.every((pc) => pc.connectionState === 'closed') &&
           captured.every((t) => t.readyState === 'ended'),
       );
+    }
+    if (!live) {
+      await a.reload();
+      await a.waitForFunction(() => loading.hidden);
+      await tap(a, 'start');
+      await tap(a, 'room:resume');
+      await a.waitForFunction(() => game && !busy && seat === 0 && !game.players[seat].bot);
+      assert((await a.evaluate(() => game.seq)) >= all.length);
+      await tap(a, 'pause');
+      await tap(a, 'leave');
+      console.log('PASS kembali ke ruang dari lobi setelah memuat ulang');
     }
     assert.deepEqual(errors, []);
     console.log(

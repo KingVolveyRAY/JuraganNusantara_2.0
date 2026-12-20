@@ -23,7 +23,7 @@ function header() {
     '<header class="hud">' +
     action(
       'profile',
-      avatar('komo') +
+      avatar(P.selectedChar) +
         '<span class="identity"><strong>' +
         esc(P.playerName) +
         icon('pen') +
@@ -95,11 +95,7 @@ function renderHome() {
     circle('prev', 'left', 'Karakter sebelumnya', 'cycle prev') +
     circle('next', 'right', 'Karakter berikutnya', 'cycle next') +
     '<div class="launch">' +
-    action(
-      'start',
-      plate() + '<span>' + icon('play') + (P.resume ? 'LANJUTKAN' : 'MULAI MAIN') + '</span>',
-      'primary',
-    ) +
+    action('start', plate() + '<span>' + icon('play') + 'MULAI MAIN' + '</span>', 'primary') +
     '</div>' +
     action(
       'maps',
@@ -107,29 +103,25 @@ function renderHome() {
       'option optMap',
     ) +
     action(
-      'mode',
-      '<i>' +
-        icon('people') +
-        '</i><span><small>MODE</small><b>' +
-        modes[P.mode] +
-        '</b></span>' +
-        icon('right'),
+      'league:redeem',
+      '<i>' + img('gift') + '</i><span><small>KODE</small><b>Redeem</b></span>' + icon('right'),
       'option optMode',
     );
-  if (P.resume) home.insertAdjacentHTML('beforeend', action('new', 'Main baru', 'newGame'));
 }
 function cycleHero(dir) {
   const ids = Data.characters.map((x) => x.id).filter((id) => P.ownedChars[id]);
   P.selectedChar = ids[(ids.indexOf(P.selectedChar) + dir + ids.length) % ids.length];
+  sound.speak(P.selectedChar);
   save();
   $('.hero', home).innerHTML = chosen();
+  $('.profile .avatar', home).outerHTML = avatar(P.selectedChar);
 }
 function profile() {
   pop(
     'profile',
     'Profil Juragan',
     '<div class="center profilePic">' +
-      avatar('komo') +
+      avatar(P.selectedChar) +
       '<p>Level ' +
       (1 + Math.floor(P.xp / 500)) +
       ' · ' +
@@ -227,12 +219,12 @@ function rules() {
     [
       'cup',
       'Cara menang',
-      'Laga berakhir begitu satu pemain bangkrut. Yang menagih sewa menang. Jika penyebabnya pajak, aset tertinggi menang. Saat pemain terdepan melewati Mulai untuk keempat kalinya, semua sewa menjadi 1,5×. Setiap putaran baru di depan menambah 0,5×.',
+      'Jadilah pemain terakhir yang bertahan. Pemain bangkrut tersingkir dan asetnya kembali ke papan. Saat pemain terdepan melewati Mulai untuk keempat kalinya, semua sewa menjadi 1,5×. Setiap putaran terdepan menambah 0,5×. Setelah putaran ke-8, kenaikannya semakin besar.',
     ],
     [
       'island',
-      'Kemenangan langsung',
-      'Miliki ketiga pulau wisata, lengkapi dua kelompok warna kota, atau kuasai semua properti di satu sisi. Di Pasar Rempah, pilih uang tunai, kapal dagang, atau perisai.',
+      'Bonus wilayah',
+      'Lengkapi satu warna kota untuk sewa 2×. Tiga pulau wisata memberi bonus sewa 50%. Kuasai satu sisi untuk bonus 25%. Di Pasar Rempah, pilih uang tunai, kapal dagang, atau perisai.',
     ],
     [
       'cards',
@@ -376,12 +368,16 @@ function mode() {
   pop(
     'mode',
     'Mode permainan',
-    seg(
-      ['solo', 'friends', 'online', 'ranked'],
-      P.mode,
-      'modeSet',
-      (x) => ({ solo: 'Bot', friends: 'Lokal', online: 'Online', ranked: 'Ranked' })[x],
-    ) +
+    (P.resume ? btn('resumeLocal', 'Lanjutkan · ' + modes[P.resume.mode], 'full resumeBtn') : '') +
+      (rooms.saved()
+        ? btn('room:resume', 'Kembali ke ruang ' + esc(rooms.saved().code), 'full resumeBtn')
+        : '') +
+      seg(
+        ['solo', 'friends', 'online', 'ranked'],
+        P.mode,
+        'modeSet',
+        (x) => ({ solo: 'Bot', friends: 'Lokal', online: 'Online', ranked: 'Ranked' })[x],
+      ) +
       '<p>' +
       {
         ranked:
@@ -389,10 +385,10 @@ function mode() {
         solo: 'Hadapi lawan komputer dengan karakter dan strategi berbeda.',
         friends: 'Bermain bergantian di satu perangkat. Ketuk karakter teman untuk menggantinya.',
         online:
-          'Buat ruang atau masukkan kode teman. Main berdua hingga berempat sambil ngobrol lewat chat atau suara.',
+          'Buat ruang atau masukkan kode teman. Main berdua hingga berenam dengan emote, chat dan suara. Kamu bisa kembali dari perangkat ini selama laga berjalan.',
       }[P.mode] +
       '</p>' +
-      (local ? '<div class="setting">Total pemain' + seg([2, 3, 4], P.count, 'count') + '</div>' : '') +
+      (local ? '<div class="setting">Total pemain' + seg([2, 3, 4, 5, 6], P.count, 'count') + '</div>' : '') +
       (P.mode === 'friends'
         ? '<div class="friends">' +
           P.friends
@@ -408,7 +404,7 @@ function mode() {
         : '') +
       btn(
         'saveMode',
-        local ? 'Selesai' : P.mode === 'ranked' ? 'Buka liga' : 'Buka ruang online',
+        local ? 'Mulai laga' : P.mode === 'ranked' ? 'Buka liga' : 'Buka ruang online',
         'gold full',
       ),
     'compact',
@@ -555,7 +551,10 @@ function collection(type, focus) {
     isSel = active(o.id);
   let foot = '';
   if (!level) {
-    if (o.rar === 'EX')
+    if (o.redeem) foot = btn('league:redeem', 'Tukar kode hadiah', 'gold full');
+    else if (o.rar === 'DEWA' || (o.rar === 'TOKOH' && !o.buyCoins))
+      foot = btn('drawType:saga', 'Gacha Saga', 'gold full');
+    else if (o.rar === 'EX')
       foot = btn('drawType:season', eventLabel(o.id), 'gold full', !Data.season().ids.includes(o.id));
     else if (o.rar === 'UR')
       foot = btn('drawType:' + type, img('gacha') + ' Gacha ' + Data.pools[type].name, 'gold full');
@@ -620,6 +619,7 @@ function collection(type, focus) {
         ? '<small>' +
           o.region +
           '</small>' +
+          btn('speak:' + o.id, 'Dengar suara', 'small previewVoice') +
           (level ? stars(level) : '') +
           '<p><b>' +
           o.skill +
@@ -677,9 +677,10 @@ function poor(cur) {
 function summon(type = drawType) {
   drawType = type;
   const pool = Data.pools[type],
+    saga = type === 'saga',
     season = type === 'season',
     event = Data.season(),
-    odds = season ? Data.specialRates : Data.rates;
+    odds = saga ? Data.sagaRates : season ? Data.specialRates : Data.rates;
   const pity = season ? P.pity?.count || 0 : P.urPity?.[type] || 0;
   const arts = season ? [event.hero, event.dice] : pool.art;
   pop(
@@ -697,41 +698,45 @@ function summon(type = drawType) {
       img(arts[1], 'ally right') +
       img('gacha', 'treasure') +
       '</div>' +
-      (season
+      (saga
         ? '<div class="seasonPrize"><b>' +
-          badge('EX') +
-          ' ' +
-          Data.hero[event.hero].name +
-          ' · ' +
-          Data.charm[event.charm].name +
-          ' · ' +
-          Data.die[event.dice].name +
-          ' · ' +
-          event.map.name +
-          '</b><small>' +
-          badge('UR') +
-          ' ' +
-          Data.hero[event.ur].name +
-          ' · Berganti ' +
-          endTime(event.ends) +
-          ' · EX dijamin dalam ' +
-          (30 - pity) +
-          ' tarikan</small><progress value="' +
-          pity +
-          '" max="30"></progress></div>'
-        : '<div class="seasonPrize"><b>' +
-          badge('UR') +
-          ' ' +
-          'Dijamin dalam ' +
-          (Data.urLimit - pity) +
-          ' tarikan' +
-          '</b><small>' +
-          pool.prizes +
-          '</small><progress value="' +
-          pity +
-          '" max="' +
-          Data.urLimit +
-          '"></progress></div>') +
+          badge('DEWA') +
+          ' Zeus · Raja Olimpus</b><small>Athena, Poseidon, Hades · 3 Tokoh · 5 Hantu SSR</small></div>'
+        : season
+          ? '<div class="seasonPrize"><b>' +
+            badge('EX') +
+            ' ' +
+            Data.hero[event.hero].name +
+            ' · ' +
+            Data.charm[event.charm].name +
+            ' · ' +
+            Data.die[event.dice].name +
+            ' · ' +
+            event.map.name +
+            '</b><small>' +
+            badge('UR') +
+            ' ' +
+            Data.hero[event.ur].name +
+            ' · Berganti ' +
+            endTime(event.ends) +
+            ' · EX dijamin dalam ' +
+            (30 - pity) +
+            ' tarikan</small><progress value="' +
+            pity +
+            '" max="30"></progress></div>'
+          : '<div class="seasonPrize"><b>' +
+            badge('UR') +
+            ' ' +
+            'Dijamin dalam ' +
+            (Data.urLimit - pity) +
+            ' tarikan' +
+            '</b><small>' +
+            pool.prizes +
+            '</small><progress value="' +
+            pity +
+            '" max="' +
+            Data.urLimit +
+            '"></progress></div>') +
       '<div class="row moneySelect"><span>Bayar dengan</span>' +
       seg(['coins', 'gems'], currency, 'currency', (x) => (x === 'coins' ? 'Koin' : 'Berlian')) +
       '</div>' +
@@ -741,11 +746,13 @@ function summon(type = drawType) {
           action(
             'pull:' + n,
             '<small>' +
-              { 1: 'Satu tarikan', 5: 'Min. 1 SR+', 10: 'Min. 1 SSR+' }[n] +
+              (saga
+                ? 'Dewa ' + (odds[n][2] + odds[n][3]) + '%'
+                : { 1: 'Satu tarikan', 5: 'Min. 1 SR+', 10: 'Min. 1 SSR+' }[n]) +
               '</small><strong>Gacha ×' +
               n +
               '</strong><span>' +
-              (season ? 'EX ' + odds[n][4] : 'UR ' + odds[n][3]) +
+              (saga ? 'Zeus ' + odds[n][3] : season ? 'EX ' + odds[n][4] : 'UR ' + odds[n][3]) +
               '%</span><div>' +
               img(currency) +
               fmt(Data.price(type, currency, n)) +
@@ -762,14 +769,21 @@ function summon(type = drawType) {
             '<p>×' +
             n +
             ' &nbsp; ' +
-            odds[n].map((v, i) => Data.levels[i] + ' ' + v + '%').join(' · ') +
+            odds[n]
+              .map(
+                (v, i) =>
+                  (saga ? ['Hantu SSR', 'Tokoh', 'Dewa lain', 'Zeus'][i] : Data.levels[i]) + ' ' + v + '%',
+              )
+              .join(' · ') +
             '</p>',
         )
         .join('') +
-      '<p>Peluang per tarikan sebelum jaminan. Jika belum tercapai, hasil terakhir dinaikkan ke SR untuk ×5 atau SSR untuk ×10. ' +
-      (season
-        ? 'Hadiah berganti setiap 15 hari. Empat hadiah EX berpeluang sama. EX dijamin pada tarikan ke-30 dan hitungan berlanjut meski event berganti. Duplikat dadu EX memberi 3.000 koin. Hasil selain EX terbagi rata antara karakter dan jimat. Karakter UR selalu tokoh unggulan. '
-        : 'Setiap kategori reguler memiliki penghitung sendiri. Jika belum mendapat UR, tarikan ke-40 dijamin UR. Penghitung kembali ke nol saat mendapat UR dan tetap tersimpan saat musim berganti. ') +
+      (saga
+        ? '<p>Peluang per tarikan. Tokoh yang bisa didapat adalah Gubernur Jabar, Raja Sawit dan Tukang Kayu Ijazah Asli. Zeus paling langka. Gacha Saga tidak memiliki jaminan. '
+        : '<p>Peluang per tarikan sebelum jaminan. Jika belum tercapai, hasil terakhir dinaikkan ke SR untuk ×5 atau SSR untuk ×10. ' +
+          (season
+            ? 'Hadiah berganti setiap 15 hari. Empat hadiah EX berpeluang sama. EX dijamin pada tarikan ke-30 dan hitungan berlanjut meski event berganti. Duplikat dadu EX memberi 3.000 koin. Hasil selain EX terbagi rata antara karakter dan jimat. Karakter UR selalu tokoh unggulan. '
+            : 'Setiap kategori reguler memiliki penghitung sendiri. Jika belum mendapat UR, tarikan ke-40 dijamin UR. Penghitung kembali ke nol saat mendapat UR dan tetap tersimpan saat musim berganti. ')) +
       (type === 'dice'
         ? 'Dadu UR dipilih merata dari yang belum dimiliki sampai lengkap. Duplikat dadu SR, SSR dan UR menghasilkan 600, 900 dan 1.800 koin. '
         : '') +

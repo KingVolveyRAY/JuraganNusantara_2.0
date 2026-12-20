@@ -83,7 +83,7 @@ test('Penyimpanan dapat dilanjutkan tanpa mengulang lemparan', () => {
   assert.ok(copy.act('build', 0));
   assert.equal(copy.tiles[5].owner, 0);
 });
-test('Tiga kondisi monopoli dan bangkrut', () => {
+test('Monopoli tidak mengakhiri laga, bangkrut dalam duel mengakhiri laga', () => {
   for (const ids of [
     [5, 16, 23],
     [1, 2, 4, 6, 8, 9, 11],
@@ -91,8 +91,7 @@ test('Tiga kondisi monopoli dan bangkrut', () => {
   ]) {
     const g = make();
     ids.forEach((i) => (g.tiles[i].owner = 1));
-    assert.equal(g.victory(), true);
-    assert.equal(g.result.ranking[0], 1);
+    assert.equal(g.victory(), false);
   }
   const g = make();
   g.p.cash = 0;
@@ -126,11 +125,11 @@ test('Server menyembunyikan nomor kartu dan menolak langkah di luar giliran', ()
   handle({ ...r, action: 'leave' });
   handle({ ...q, action: 'leave' });
 });
-test('300 laga lengkap, 35 karakter, 10 peta dan 2–4 pemain', () => {
+test('300 laga lengkap, 51 karakter, 10 peta dan 2–6 pemain', () => {
   const rng = random(756);
   for (let n = 0; n < 300; n++) {
     const seats = D.shuffle(D.characters, rng)
-      .slice(0, 2 + (n % 3))
+      .slice(0, 2 + (n % 5))
       .map((h) => ({
         hero: h.id,
         name: h.name,
@@ -152,6 +151,9 @@ test('300 laga lengkap, 35 karakter, 10 peta dan 2–4 pemain', () => {
       assert.ok(g.tiles.every((t) => t.owner === null || !g.players[t.owner].out));
     }
     assert.equal(new Set(g.result.ranking).size, seats.length);
+    assert.equal(g.outs.length, seats.length - 1);
+    assert.deepEqual(g.result.ranking.slice(1), [...g.outs].reverse());
+    assert.equal(g.players[g.result.ranking[0]].out, false);
   }
 });
 
@@ -239,7 +241,7 @@ test('Kayangan Basuki hadir setiap giliran, Mustika dan Naga Basuki memberi bonu
   assert.ok(events.some((e) => e.n === 48000));
   assert.ok(events.some((e) => e.n === 72000));
 });
-test('Tidak ada batas giliran, simpanan lama dilanjutkan dan bangkrut pertama mengakhiri 4 pemain', () => {
+test('Tidak ada batas giliran, simpanan lama dilanjutkan dan bangkrut pertama menyisakan 3 pemain', () => {
   const base = make();
   const g = Game.restore({ ...base.state(), round: 25, limit: 25, log: [] });
   for (let i = 0; i < 150; i++) g.finish();
@@ -253,25 +255,35 @@ test('Tidak ada batas giliran, simpanan lama dilanjutkan dan bangkrut pertama me
   four.players[3].cash = 30000000;
   four.p.cash = 0;
   four.charge(10000, 2);
-  assert.deepEqual(four.result.ranking, [2, 3, 1, 0]);
-  const tax = new Game([...players, ...players]);
-  tax.order = [0, 1, 2, 3];
-  tax.p.cash = 0;
-  tax.players[3].cash = 4000000;
-  tax.tax(250000);
-  assert.equal(tax.result.ranking[0], 3);
+  assert.equal(four.phase, 'roll');
+  assert.equal(four.active, 1);
+  assert.deepEqual(four.outs, [0]);
+  four.p.cash = 0;
+  four.tax(250000);
+  assert.equal(four.active, 2);
+  assert.equal(four.phase, 'roll');
+  four.p.cash = 0;
+  four.charge(250000, 3);
+  assert.equal(four.phase, 'end');
+  assert.deepEqual(four.result.ranking, [3, 2, 1, 0]);
 });
-test('Dua kelompok kota berbeda, tiga wisata dan satu sisi adalah tiga kemenangan terpisah', () => {
-  for (const [ids, reason] of [
-    [[1, 2, 9, 11], /warna/],
-    [[5, 16, 23], /wisata/],
-    [[8, 9, 11, 12, 13], /sisi/],
-  ]) {
-    const g = make();
-    for (const i of ids) g.tiles[i].owner = 0;
-    assert.equal(g.victory(), true);
-    assert.match(g.result.reason, reason);
-  }
+test('Kelompok kota, tiga wisata dan satu sisi meningkatkan sewa', () => {
+  const g = make();
+  const own = (id) => (g.tiles[id].owner = 0);
+  own(1);
+  const base = g.rent(g.tiles[1], null);
+  own(2);
+  assert(g.rent(g.tiles[1], null) > base * 1.97);
+  own(5);
+  own(16);
+  const beach = g.rent(g.tiles[5], null);
+  own(23);
+  assert.equal(g.rent(g.tiles[5], null), beach * 1.5);
+  own(4);
+  const before = g.rent(g.tiles[1], null);
+  own(6);
+  assert(g.rent(g.tiles[1], null) > before * 1.23);
+  assert.equal(g.victory(), false);
 });
 test('Pasar Rempah menerima satu pilihan yang sah dan membayar kapal tepat sekali', () => {
   for (const choice of [0, 1, 2]) {

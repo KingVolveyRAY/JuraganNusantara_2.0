@@ -12,6 +12,22 @@ const Engine = ((D) => {
     terbang: ['Terbang', 'Langsung menuju petak yang dipilih. Sekali per laga.'],
   };
   const classes = {
+    genderuwo: 'pesta',
+    wewe: 'tameng',
+    tuyul: 'saham',
+    banaspati: 'arus',
+    kuyang: 'terbang',
+    jabar: 'saham',
+    sawit: 'pesta',
+    kayu: 'arah',
+    kerja: 'arus',
+    situs: 'terbang',
+    jendral: 'tameng',
+    sekretaris: 'arah',
+    athena: 'tameng',
+    hades: 'pesta',
+    poseidon: 'arus',
+    zeus: 'arah',
     pahit: 'pesta',
     hijau: 'arah',
     kebo: 'saham',
@@ -83,6 +99,7 @@ const Engine = ((D) => {
         items,
         cash:
           D.cash +
+          (hero === 'kerja' ? 275000 : 0) +
           (hero === 'burung' ? 250000 : 0) +
           (['buto', 'blorong'].includes(hero) ? 120000 : hero === 'pitung' ? 100000 : 0) +
           (star - 1) * 50000,
@@ -191,7 +208,7 @@ const Engine = ((D) => {
     get rentFactor() {
       // Semua pemain melihat tarif yang sama, termasuk di pratinjau pembelian.
       const lap = Math.max(...this.players.map((p) => p.lap));
-      return 1 + Math.max(0, lap - 3) * 0.5;
+      return 1 + Math.max(0, lap - 3) * 0.5 + Math.max(0, lap - 8) ** 2 * 0.5;
     }
     rent(t, p = this.p) {
       if (t.owner == null || t.owner === p?.id) return 0;
@@ -203,6 +220,16 @@ const Engine = ((D) => {
             [0.45, 0.9, 1.65, 3.1][t.level] *
             (this.mono(o.id, t.group) ? 2 : 1) *
             (o.hero === 'garuda' ? 1.15 : 1);
+      if (o.hero === 'genderuwo' && t.type === 'city') r += 55000;
+      if (o.hero === 'kayu' && t.level >= 2) r *= 1.35;
+      if (o.hero === 'hades') r *= 1.32;
+      if (o.hero === 'zeus') r *= 1.25;
+      if (o.hero === 'poseidon' && t.type === 'tourism') r *= 1.6;
+      if (t.type === 'tourism' && this.islands(o.id) === 3) r *= 1.5;
+      if (this.tiles.filter((x) => x.cost && x.side === t.side).every((x) => x.owner === o.id)) r *= 1.25;
+      if (p?.hero === 'wewe') r *= 0.82;
+      if (p?.hero === 'jendral') r *= 0.78;
+      if (p?.hero === 'athena') r *= 0.75;
       if (o.hero === 'kunti' && t.type === 'city') r += 70000;
       if (o.hero === 'cindaku' && t.type === 'city') r *= 1.25;
       if (o.hero === 'pahit' && t.level === 3) r *= 1.4;
@@ -233,6 +260,8 @@ const Engine = ((D) => {
         if ((p.hero === 'mandalika' && t.type === 'tourism') || (p.hero === 'malin' && lv === 3)) m *= 0.5;
         if (p.hero === 'jonggrang') m *= 0.75;
         if (p.hero === 'beji' && cur >= 0) m *= 0.7;
+        if (p.hero === 'jabar') m *= 0.72;
+        if (p.hero === 'athena') m *= 0.85;
         if (p.hero === 'kebo') m *= 0.8;
         if (this.map === 'borneo' && lv >= 2) m *= 0.8;
         m *= 1 - this.item('kipas', p);
@@ -465,6 +494,16 @@ const Engine = ((D) => {
       if (double && this.map === 'kawah') this.money(100000, p, 'Kristal Antaboga');
       if (p.hero === 'katak' && steps <= 5) this.money(130000, p, 'Lompat Rawa');
       if (p.hero === 'antaboga' && steps % 2 === 0) this.money(90000, p, 'Napas Bumi');
+      const bonus = {
+        tuyul: steps % 2 ? 55000 : 0,
+        banaspati: double ? 115000 : 0,
+        kuyang: steps >= 9 ? 85000 : 0,
+        situs: steps >= 6 && steps <= 8 ? 95000 : 0,
+        sekretaris: steps % 2 === 0 ? 80000 : 0,
+        poseidon: steps * 12000,
+        zeus: steps * 15000 + (double ? 180000 : 0),
+      }[p.hero];
+      if (bonus) this.money(bonus, p, D.hero[p.hero].skill);
       if (p.hero === 'basuki') this.money(steps * 12000, p, 'Sang Penjaga');
       if (p.items.sisik) this.money(steps * this.item('sisik'), p, 'Mustika Basuki');
       if (boost) this.power(boost, 'Dadu kembar!');
@@ -513,6 +552,7 @@ const Engine = ((D) => {
         p.lap++;
         if (p.hero === 'barong') p.protection = true;
         let pay = D.salary + (this.map === 'pagi' ? 50000 : 0);
+        if (p.hero === 'sawit') pay += 210000;
         if (p.hero === 'lutung') pay += 180000;
         if (p.hero === 'kancil') pay = k(pay * 1.12);
         if (p.hero === 'saweri') {
@@ -746,10 +786,7 @@ const Engine = ((D) => {
         this.outs.push(p.id);
         const reason = p.name + ' bangkrut';
         this.event('notice', reason);
-        return this.end(
-          to == null ? null : this.players[to],
-          reason + (to == null ? ' · Aset tertinggi menang' : ' · Pemilik sewa menang'),
-        );
+        return this.finish();
       }
       if (amount) this.money(-amount, p, to == null ? 'Pajak' : 'Sewa ke ' + this.players[to].name);
       if (to != null) {
@@ -764,17 +801,6 @@ const Engine = ((D) => {
     victory() {
       const alive = this.players.filter((p) => !p.out);
       if (alive.length === 1) return this.end(alive[0], 'Semua lawan bangkrut');
-      for (const p of alive) {
-        if (this.islands(p.id) === 3) return this.end(p, 'Tiga pulau wisata');
-        if (Object.keys(D.groups).filter((g) => g !== 'wisata' && this.mono(p.id, g)).length >= 2)
-          return this.end(p, 'Dua kelompok warna lengkap');
-        if (
-          [0, 1, 2, 3].some((s) =>
-            this.tiles.filter((t) => t.cost && t.side === s).every((t) => t.owner === p.id),
-          )
-        )
-          return this.end(p, 'Satu sisi papan lengkap');
-      }
       return false;
     }
     end(winner, reason) {

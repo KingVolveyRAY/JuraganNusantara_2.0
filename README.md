@@ -5,7 +5,7 @@
   <a href="https://juragan-nusantara-2-0.vercel.app/"><img alt="Main sekarang" src="https://img.shields.io/badge/MAIN_SEKARANG-F9BB37?style=for-the-badge"></a>
   <a href="#pasang-di-hp"><img alt="Pasang PWA" src="https://img.shields.io/badge/PASANG_DI_HP-087A87?style=for-the-badge&amp;logo=pwa&amp;logoColor=white"></a>
   <a href="assets/layar.mp3"><img alt="Dengarkan musik" src="https://img.shields.io/badge/LAYAR_KHATULISTIWA-743FB4?style=for-the-badge"></a>
-  <p>2–4 pemain · 28 petak · 35 karakter · 21 jimat · 16 dadu · 10 peta</p>
+  <p>2–6 pemain · 28 petak · 51 karakter · 21 jimat · 17 dadu · 10 peta</p>
 </div>
 
 | Liga Nusantara | Dadu Merak Kahyangan | Pass Bulanan | Gacha 15 hari |
@@ -14,9 +14,9 @@
 
 ## Main dulu
 
-![Papan perspektif dengan petak timbul, empat pemain dan rumah bertingkat](docs/papan.webp)
+![Contoh papan enam pemain dengan landmark kota dan label daerah](docs/landmark.jpg)
 
-Ketuk ikon kamera untuk memutar papan 90°. Nomor P1–P4 menandai tempat duduk yang tetap di setiap sudut. Kartu di awal laga menentukan siapa yang melangkah lebih dulu. Di layar tegak, ketuk nama singkat suatu petak untuk melihat keterangan lengkapnya.
+Ketuk ikon kamera untuk memutar papan 90°. P1–P4 menempati empat sudut. P5 dan P6 ada di samping atau di tengah baris pemain pada layar tegak. Kartu di awal laga menentukan siapa yang melangkah lebih dulu. Di layar tegak, ketuk nama singkat suatu petak untuk melihat keterangan lengkapnya.
 
 
 [Buka game di browser](https://juragan-nusantara-2-0.vercel.app/). Untuk laga pertama, coba **Gatotkaca** di mode **Lawan Bot**. Ambil satu kartu tertutup untuk menentukan urutan. Ketuk dadu untuk melempar, atau tahan lalu lepaskan untuk membidik rentang angka. Di desktop, gunakan spasi.
@@ -25,17 +25,18 @@ Beli kota, lengkapi satu warna untuk menggandakan sewa, dan tingkatkan hotel men
 
 | Mode | Cara masuk | Aturan |
 | --- | --- | --- |
-| Lawan bot | Mulai Main | 1 pemain dengan 1–3 bot. Simpan dan lanjutkan kapan saja. |
-| Lokal | Mode → Lokal | 2–4 pemain bergantian di satu layar. Peringkat pemain utama menentukan hadiah profil. |
-| Ruang online | Mode → Online | Tuan rumah membagikan kode ruang enam karakter ke teman. Minimal dua pemain untuk mulai. |
+| Lawan bot | Mulai Main → Bot | 1 pemain dengan 1–5 bot. Simpan dan lanjutkan kapan saja. |
+| Lokal | Mulai Main → Lokal | 2–6 pemain bergantian di satu layar. Peringkat pemain utama menentukan hadiah profil. |
+| Ruang online | Mulai Main → Online | Tuan rumah membagikan kode ruang enam karakter ke teman. Bisa dimainkan 2–6 orang. |
 | Ranked | Ranked → Cari lawan | Duel antarpemain tanpa batas jumlah giliran. Poin Elo menentukan peringkat nasional. |
 
 ### Ngobrol sambil main
 
-<img src="docs/obrolan.jpg" align="right" width="175" alt="Obrolan empat pemain dengan tombol Gabung suara dan balasan cepat">
+<img src="docs/obrolan.jpg" align="right" width="175" alt="Obrolan enam pemain dengan tombol Gabung suara dan balasan cepat">
 
 Di ruang tunggu, buka **Chat & suara**. Saat memilih kartu atau bermain, ketuk ikon gelembung percakapan di bagian atas. Angka merah menandai pesan baru. Di Ranked, penghitung waktu tetap berjalan saat kamu mengetik.
 
+- **Balas emote** dengan mengetuk salah satu dari delapan ekspresi di atas kolom pesan. Saat papan terbuka, emote muncul di dekat kartu pengirim. Membisukan pemain juga menyembunyikan emotenya.
 - **Kirim pesan** dengan Enter, tombol panah, atau balasan cepat. Panjang pesan maksimal 180 karakter.
 - **Gabung suara** untuk mendengarkan. Ketuk **Mik mati** untuk menyalakan mikrofon dan izinkan akses saat diminta. Ketuk lagi untuk mematikannya.
 - **Ketuk avatar teman** untuk membisukan suara dan menyembunyikan pesannya di perangkatmu. Ketuk lagi untuk memulihkan keduanya.
@@ -50,16 +51,16 @@ Suara menggunakan WebRTC. Koneksi langsung dapat memperlihatkan alamat IP ke pes
 
 
 - Modal dasar Rp1.500.000. Setiap bintang tambahan menaikkan modal Rp50.000. Gaji dasar Rp300.000 setiap melewati Mulai.
-- Begitu satu pemain bangkrut, pemilik properti yang menagih sewa menang. Jika penyebabnya pajak, kas ditambah nilai properti menentukan pemenang. Saat seri, kas dan nomor urut bermain menjadi penentu.
-- Menang langsung dengan melengkapi **dua kelompok warna kota**, satu sisi penuh atau tiga pulau wisata.
-- Saat pemain terdepan melewati Mulai untuk keempat kalinya, sewa menjadi 1,5× di seluruh papan. Tambahkan 0,5× lagi setiap kali rekor putaran tersebut bertambah.
+- Pemain yang bangkrut tersingkir dan propertinya tersedia kembali. **Pemain terakhir yang bertahan menang.** Peringkat lainnya ditentukan dari urutan eliminasi.
+- Menguasai tiga pulau wisata menaikkan sewa wisata 50%. Menguasai satu sisi memberi bonus sewa 25% di sisi itu.
+- Saat pemain terdepan melewati Mulai untuk keempat kalinya, sewa menjadi 1,5× di seluruh papan. Kenaikan per rekor baru sebesar 0,5× sampai putaran kedelapan. Setelah itu, kenaikan sewa dipercepat. Pengali total mencapai 4,5× pada putaran kesembilan dan 6,5× pada putaran kesepuluh.
 - Ada **21 kartu Takdir**. Di **Pasar Rempah**, segera jual cengkih seharga Rp120.000, tunggu hingga melewati Mulai untuk menerima Rp300.000 dari kapal dagang, atau ambil perisai untuk satu tagihan.
 - Kota dapat dibeli sebagai kapling, vila, atau hotel. Mendarat lagi untuk meningkatkan hingga landmark. Landmark kebal akuisisi. Satu warna lengkap menggandakan sewa.
 - Dadu kembar memberi lemparan ekstra. Tiga kembar berturut-turut membawa pemain ke Gili Terasing. Keluar dengan tebusan, surat jalan, lemparan kembar, atau menunggu maksimal tiga giliran.
 - Kemampuan bawaan aktif otomatis. Jurus aktif digunakan sebelum melempar dan pulih setelah tiga giliran, kecuali Terbang yang hanya sekali per laga. Kompas diprioritaskan di atas bonus tambahan langkah.
 - Gunakan **Bebas** untuk mengatur ganjil atau genap hingga tiga kali. Ketuk petak dan profil lawan untuk membaca harga, jurus, dan aset.
 - Atur kecepatan hingga 4× atau kurangi animasi di Pengaturan. Gunakan **Simpan dan ke lobi** untuk menjeda laga di perangkat sendiri.
-- Di ruang online, server menyembunyikan kartu dan memeriksa giliran. Jika seseorang keluar, memuat ulang, atau tidak merespons selama 65 detik, bot bisa mengambil alih pada permintaan berikutnya.
+- Di ruang online, server menyembunyikan kartu dan memeriksa giliran. Jika seseorang keluar, memuat ulang, atau tidak merespons selama 65 detik, bot bisa mengambil alih pada permintaan berikutnya. Di perangkat yang sama, pilih **Mulai Main → Kembali ke ruang** untuk mengambil alih lagi dari posisi terakhir. Perangkat mengingat ruang teman terakhir. Jika semua pemain pergi, bot ikut berhenti. Ruang aktif kedaluwarsa setelah 24 jam tanpa aktivitas, ruang tunggu setelah 15 menit.
 
 </details>
 
@@ -72,6 +73,48 @@ Suara menggunakan WebRTC. Koneksi langsung dapat memperlihatkan alamat IP ke pes
 **Liga Nusantara** dimulai dari 1.000 poin. Antrean mencari lawan aktif dengan selisih poin terkecil. Pilih Gatotkaca, Nyai Roro Kidul, Si Kancil, atau Komo. Keduanya memakai karakter bintang satu, dadu Kayu Jati dan tanpa jimat di Pulau Nusantara. Menyerah atau melewati batas 75 detik per aksi berarti kalah. Jika terputus, kembali lewat **Ranked → Kembali ke duel** sebelum waktu habis.
 
 Server menentukan hasil dan memperbarui kedua skor dalam satu transaksi. Dua pemain dengan poin sama mempertaruhkan 16 poin. Buka **Peringkat** untuk melihat 50 besar dan posisimu setelah laga selesai. Urutan ditentukan oleh poin, kemenangan, lalu ID stabil. Nama, jagoan, poin, kemenangan dan jumlah laga tampil di papan publik.
+
+## Saga, suara dan kode hadiah
+
+<p align="center">
+ <img width="12%" src="assets/zeus.webp" alt="Zeus">
+ <img width="12%" src="assets/athena.webp" alt="Athena">
+ <img width="12%" src="assets/poseidon.webp" alt="Poseidon">
+ <img width="12%" src="assets/hades.webp" alt="Hades">
+ <img width="12%" src="assets/wewe.webp" alt="Wewe Gombel">
+ <img width="12%" src="assets/banaspati.webp" alt="Banaspati">
+ <img width="12%" src="assets/penyu.webp" alt="Penyu Surya">
+</p>
+
+<p align="center">
+ <img width="10%" src="assets/jabar.webp" alt="Gubernur Jabar">
+ <img width="13%" src="assets/sawit.webp" alt="Raja Sawit">
+ <img width="11%" src="assets/kayu.webp" alt="Tukang Kayu Ijazah Asli">
+ <img width="10%" src="assets/kerja.webp" alt="19jt Pekerjaan">
+ <img width="10%" src="assets/situs.webp" alt="Pencari Situs">
+ <img width="13%" src="assets/jendral.webp" alt="Mayor Jendral">
+ <img width="10%" src="assets/sekretaris.webp" alt="Sekretaris Presiden">
+</p>
+
+**Tukar `PENYUSURYA`** di lobi melalui **Kode Redeem** setelah mengaktifkan sinkronisasi. Satu kali per akun, dapatkan **Penyu Surya EX**, **50.000 koin** dan **2.000 berlian**. Saat jumlah dadu genap, Penyu Surya memberi Rp90.000 di laga. Dadu ini khusus kode hadiah. Penukaran dan catatan klaim disimpan bersama dalam satu perubahan profil di Postgres.
+
+<img src="docs/saga.jpg" width="210" align="right" alt="Peluang paket Gacha Saga">
+
+**Gacha → Saga** berisi tiga kelompok karakter. Biayanya 6.000 koin atau 120 berlian per tarikan. Peluang berlaku untuk setiap tarikan di paket, tanpa jaminan tambahan.
+
+| Paket | Hantu SSR | Tokoh | Dewa selain Zeus | Zeus |
+| --- | ---: | ---: | ---: | ---: |
+| ×1 | 70% | 20% | 9% | 1% |
+| ×5 | 62% | 22% | 14% | 2% |
+| ×10 | 50% | 25% | 22% | 3% |
+
+- **Dewa** terdiri dari Athena, Hades, Poseidon dan Zeus. Zeus paling langka. Petir Penguasa memberi Rp15.000 per langkah dadu, tambahan Rp180.000 saat kembar, dan bonus sewa 25%.
+- **Tokoh** berisi tujuh karikatur manusia bergaya chibi berdasarkan foto referensi dari pemilik proyek. Nama dalam game bersifat satir. Semua suara sintetis dan tidak meniru suara tokoh asli. Gubernur Jabar, Raja Sawit, dan Tukang Kayu Ijazah Asli ada di Saga. Di toko Karakter, 19jt Pekerjaan, Pencari Situs, Mayor Jendral dan Sekretaris Presiden dijual mulai 105.000 koin atau 2.100 berlian.
+- **Hantu SSR** mencakup Genderuwo, Wewe Gombel, Tuyul, Banaspati dan Kuyang. Kelimanya juga bisa dibeli di koleksi.
+
+<br clear="right">
+
+Setiap karakter memiliki satu kalimat pendek berbahasa Indonesia. Ketuk **Karakter → Dengar suara** untuk mencoba. Klip sintetis eSpeak NG diputar saat berganti karakter di lobi, saat masuk pertandingan dan saat jurus aktif digunakan. Volumenya mengikuti efek suara dan berkurang saat bergabung dengan obrolan suara.
 
 ## Koleksi Nusantara
 
@@ -245,10 +288,10 @@ CHECK_DB=1 npm run test:online
 ```
 
 - Tes unit mencakup mesin, ekonomi, pergantian bulan dan minggu, jaminan EX, serta penolakan skor ganda di PostgreSQL sementara dari PGlite.
-- Tes obrolan menjalankan empat peramban dengan mikrofon simulasi. Pengujian memeriksa audio masuk, izin mikrofon, pembisuan dan penutupan koneksi. Jika Chromium melarang UDP langsung, ekspor variabel TURN di lingkungan pengujian. Dengan `GAME_URL`, tes memakai dua pemain di ruang uji pada server tujuan.
+- Tes obrolan menjalankan enam peramban dengan mikrofon simulasi. Pengujian memeriksa audio masuk, izin mikrofon, pembisuan dan penutupan koneksi. Jika Chromium melarang UDP langsung, ekspor variabel TURN di lingkungan pengujian. Dengan `GAME_URL`, tes memakai dua pemain di ruang uji pada server tujuan.
 - Setelah build, tes liga menjalankan server terisolasi, membuat tiga sesi Chromium, memeriksa pemulihan, memilih kartu dan mengakhiri duel. Tes ini tidak mengisi papan peringkat produksi.
 - Biarkan server menyala untuk tes PWA dan online. Sesuaikan lokasi Chromium dan arahkan <code>GAME_URL</code> ke server yang diuji. Tes PWA memeriksa kelayakan pemasangan, musik, animasi dan kartu saat luring.
-- Tes papan menjalankan satu laga lokal, memutar kamera di empat ukuran layar dan menguji gacha Pass serta 16 dadu.
+- Tes papan menjalankan satu laga lokal, memutar kamera di enam ukuran layar dan menguji 16 landmark, gacha Pass serta 17 dadu.
 - Tes online memerlukan Postgres. Tes membuat ruang sementara lalu menutupnya, menguji aksi ganda dan membaca peringkat publik. <code>SECOND_URL</code> menguji proses kedua pada basis data yang sama. <code>CHECK_DB=1</code> mengaktifkan verifikasi SQL langsung.
 
 ## Musik dan ilustrasi
@@ -266,6 +309,8 @@ CHECK_DB=1 npm run test:online
 
 Musik mulai setelah interaksi pertama. Saat efek terdengar, musik otomatis merendah lalu kembali perlahan. Atur tiga volume di **Pengaturan** atau sesuaikan suara pertandingan dari **Jeda**. Volume disimpan di perangkat. Kedua lagu dapat diputar luring di PWA dan HTML satu berkas.
 
+Untuk membuat ulang suara karakter, pasang eSpeak NG dan FFmpeg, lalu jalankan <code>node music/voices.cjs</code> dari direktori proyek.
+
 Kedua komposisi menggunakan [instrumen sintetis bersama](music/orkes.py). MP3 sudah tersedia di repo. Untuk merender ulang, pasang NumPy, SciPy dan FFmpeg, lalu jalankan <code>python3 music/layar.py</code> dan <code>python3 music/jejak.py</code>.
 
-Diadaptasi dari HTML Juragan Nusantara 3D — Edisi Pusaka yang diberikan pemilik proyek. Jalur, bingkai kayu dan bangunan diproyeksikan dari koordinat 3D. Lanskap di tengah dan karakter memakai ilustrasi berlapis serta sprite. Ilustrasi baru dibuat dengan bantuan AI berdasarkan arahan visual dan referensi yang disertakan. Karakter merupakan interpretasi fantasi untuk permainan. Komo adalah maskot komodo orisinal. Font Nunito dan Lilita One disertakan dengan lisensi SIL Open Font License di `assets/fonts/`.
+Diadaptasi dari HTML Juragan Nusantara 3D — Edisi Pusaka yang diberikan pemilik proyek. Jalur, bingkai kayu dan bangunan dasar diproyeksikan dari koordinat 3D. Landmark menggunakan ilustrasi khusus per kota yang mengikuti proyeksi papan. Lanskap di tengah dan karakter memakai ilustrasi berlapis serta sprite. Ilustrasi baru dibuat dengan bantuan AI berdasarkan arahan visual dan referensi yang disertakan. Karakter merupakan interpretasi fantasi untuk permainan. Komo adalah maskot komodo orisinal. Font Nunito dan Lilita One disertakan dengan lisensi SIL Open Font License di `assets/fonts/`.

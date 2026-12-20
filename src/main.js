@@ -94,7 +94,10 @@ function handle(code) {
     case 'dice':
     case 'pendants':
       return collection(a);
+    case 'speak':
+      return sound.speak(b);
     case 'select':
+      if (selectedShop === 'chars') sound.speak(b);
       return collection(selectedShop, b);
     case 'buy':
       return purchase(b);
@@ -134,7 +137,7 @@ function handle(code) {
       closePanel();
       if (P.mode === 'online') return rooms.open();
       if (P.mode === 'ranked') return League.action('hub');
-      return;
+      return P.resume ? newMatch() : startGame(true);
     case 'friend': {
       const ids = Data.characters.filter((h) => P.ownedChars[h.id]).map((h) => h.id);
       P.friends[n] = ids[(ids.indexOf(P.friends[n]) + 1) % ids.length];
@@ -142,6 +145,8 @@ function handle(code) {
       return mode();
     }
     case 'start':
+      return mode();
+    case 'resumeLocal':
       return startGame();
     case 'new':
       return newMatch();
