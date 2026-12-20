@@ -72,6 +72,10 @@ function handle(code) {
       return missionList(b);
     case 'chest':
       return takeQuest(n, 'boxes');
+    case 'pass':
+      return openPass();
+    case 'claimPass':
+      return collectPass();
     case 'missions':
     case 'earn':
       return missionList();
@@ -122,7 +126,6 @@ function handle(code) {
       save();
       renderHome();
       return mode();
-    case 'limit':
     case 'count':
       P[a] = n;
       save();
@@ -166,14 +169,10 @@ function handle(code) {
       P.resume = null;
       save();
       return leaveGame();
-    case 'journal':
-      return journal();
     case 'player':
       return playerInfo(n);
     case 'cam':
-      flat = !flat;
-      $('.surface').classList.toggle('flat', flat);
-      return;
+      return Table3D.rotate();
     case 'tile':
       return tileInfo(n);
     case 'parity':
@@ -189,6 +188,7 @@ function handle(code) {
     case 'fate':
       return sendAction(a);
     case 'card':
+    case 'market':
     case 'target':
     case 'build':
       return sendAction(a, n);

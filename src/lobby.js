@@ -75,6 +75,7 @@ function renderHome() {
     particles(8, 'petal') +
     '</div>' +
     header() +
+    passLink() +
     img('logo', 'logo', 'Juragan Nusantara') +
     '<nav class="bank leftBank">' +
     menuButton('league', 'cup', 'Ranked') +
@@ -225,12 +226,12 @@ function rules() {
     [
       'cup',
       'Cara menang',
-      'Raih nilai aset tertinggi saat ronde berakhir. Aset adalah uang tunai dan nilai properti. Jika seri, kas lalu nomor giliran menentukan pemenang.',
+      'Laga berakhir begitu satu pemain bangkrut. Yang menagih sewa menang. Jika penyebabnya pajak, aset tertinggi menang. Saat pemain terdepan melewati Mulai untuk keempat kalinya, semua sewa menjadi 1,5×. Setiap putaran baru di depan menambah 0,5×.',
     ],
     [
       'island',
       'Kemenangan langsung',
-      'Beli ketiga wisata, lengkapi tiga kelompok warna, kuasai semua properti di satu sisi, atau buat semua lawan bangkrut.',
+      'Miliki ketiga pulau wisata, lengkapi dua kelompok warna kota, atau kuasai semua properti di satu sisi. Di Pasar Rempah, pilih uang tunai, kapal dagang, atau perisai.',
     ],
     [
       'cards',
@@ -260,7 +261,7 @@ function rules() {
     [
       'cup',
       'Liga Nusantara',
-      'Aktifkan sinkronisasi dari Profil dan simpan kode pribadimu. Pilih Ranked untuk duel lima ronde melawan pemain lain. Hasil pertandingan masuk ke papan nasional.',
+      'Aktifkan sinkronisasi dari Profil dan simpan kode pribadimu. Pilih Ranked untuk duel melawan pemain lain. Hasil pertandingan masuk ke papan nasional.',
     ],
     [
       'petiemas',
@@ -270,7 +271,7 @@ function rules() {
     [
       'gacha',
       'Koleksi eksklusif',
-      'UR hanya bisa didapat dari gacha. Pilih Karakter, Jimat, Dadu atau Peta untuk mengejar UR tertentu. Karakter, jimat dan peta EX hanya muncul di gacha musiman. Musim berganti setiap awal bulan.',
+      'UR dan EX diperoleh dari gacha. Event berganti 15 hari sekali. Kumpulkan XP Pass dari laga selesai untuk membuka gacha bonus setiap 20 level.',
     ],
   ];
   pop(
@@ -320,10 +321,9 @@ function maps() {
                 : P.ownedMaps[m.id]
                   ? 'Pakai peta'
                   : m.rar === 'UR'
-                    ? 'Hanya di Gacha Peta'
+                    ? 'Gacha Peta'
                     : m.rar === 'EX'
-                      ? 'Eksklusif · ' +
-                        (Data.season().idx === m.season ? 'Gacha musim ini' : 'Musim berikutnya')
+                      ? 'Eksklusif · ' + eventLabel(m.id)
                       : fmt(m.buyCoins) + ' koin / ' + m.buyGems + ' berlian') +
               '</strong></div>',
             'mapEntry ' + (m.id === P.activeTheme ? 'active' : ''),
@@ -339,8 +339,8 @@ function chooseMap(id, cur) {
   if (!P.ownedMaps[m.id]) {
     if (m.rar === 'UR') return summon('maps');
     if (m.rar === 'EX') {
-      if (m.season === Data.season().idx) return summon('season');
-      return toast('Peta ini kembali di musim berikutnya.');
+      if (Data.season().ids.includes(m.id)) return summon('season');
+      return toast(eventLabel(m.id));
     }
     if (!cur)
       return pop(
@@ -384,16 +384,13 @@ function mode() {
       '<p>' +
       {
         ranked:
-          'Duel nasional lima ronde dengan perlengkapan setara. Hasil menentukan poin dan posisi di papan peringkat.',
+          'Duel nasional dengan perlengkapan setara. Hasil menentukan poin dan posisi di papan peringkat.',
         solo: 'Hadapi lawan komputer dengan karakter dan strategi berbeda.',
         friends: 'Bermain bergantian di satu perangkat. Ketuk karakter teman untuk menggantinya.',
         online: 'Buat ruang atau masukkan kode dari teman di server yang sama. Ruang mendukung 2–4 pemain.',
       }[P.mode] +
       '</p>' +
       (local ? '<div class="setting">Total pemain' + seg([2, 3, 4], P.count, 'count') + '</div>' : '') +
-      (P.mode === 'ranked'
-        ? ''
-        : '<div class="setting">Ronde' + seg([5, 12, 25], P.limit, 'limit') + '</div>') +
       (P.mode === 'friends'
         ? '<div class="friends">' +
           P.friends
@@ -557,12 +554,7 @@ function collection(type, focus) {
   let foot = '';
   if (!level) {
     if (o.rar === 'EX')
-      foot = btn(
-        'drawType:season',
-        o.season === Data.season().idx ? 'Gacha musiman' : 'Musim berikutnya',
-        'gold full',
-        o.season !== Data.season().idx,
-      );
+      foot = btn('drawType:season', eventLabel(o.id), 'gold full', !Data.season().ids.includes(o.id));
     else if (o.rar === 'UR')
       foot = btn('drawType:' + type, img('gacha') + ' Gacha ' + Data.pools[type].name, 'gold full');
     else if (hero || dice)
@@ -686,11 +678,11 @@ function summon(type = drawType) {
     season = type === 'season',
     event = Data.season(),
     odds = season ? Data.specialRates : Data.rates;
-  const pity = season ? (P.pity?.key === event.key ? P.pity.count : 0) : P.urPity?.[type] || 0;
-  const arts = season ? [event.hero, event.charm] : pool.art;
+  const pity = season ? P.pity?.count || 0 : P.urPity?.[type] || 0;
+  const arts = season ? [event.hero, event.dice] : pool.art;
   pop(
     'draw',
-    season ? event.name : 'Gacha ' + pool.name,
+    season ? event.name + ' · 15 hari' : 'Gacha ' + pool.name,
     '<div class="catalogTop summonTop">' +
       seg(Object.keys(Data.pools), type, 'drawType', (x) => Data.pools[x].name) +
       wallet() +
@@ -711,8 +703,14 @@ function summon(type = drawType) {
           ' · ' +
           Data.charm[event.charm].name +
           ' · ' +
+          Data.die[event.dice].name +
+          ' · ' +
           event.map.name +
-          '</b><small>Berakhir ' +
+          '</b><small>' +
+          badge('UR') +
+          ' ' +
+          Data.hero[event.ur].name +
+          ' · Berganti ' +
           endTime(event.ends) +
           ' · EX dijamin dalam ' +
           (30 - pity) +
@@ -722,9 +720,9 @@ function summon(type = drawType) {
         : '<div class="seasonPrize"><b>' +
           badge('UR') +
           ' ' +
-          (type === 'maps' && P.ownedMaps.malam
-            ? 'Teluk Naga sudah dimiliki'
-            : 'Dijamin dalam ' + (Data.urLimit - pity) + ' tarikan') +
+          'Dijamin dalam ' +
+          (Data.urLimit - pity) +
+          ' tarikan' +
           '</b><small>' +
           pool.prizes +
           '</small><progress value="' +
@@ -768,12 +766,14 @@ function summon(type = drawType) {
         .join('') +
       '<p>Peluang per tarikan sebelum jaminan. Jika belum tercapai, hasil terakhir dinaikkan ke SR untuk ×5 atau SSR untuk ×10. ' +
       (season
-        ? 'Hasil EX diundi merata antara tiga hadiah di atas. Tarikan ke-30 tanpa EX pasti memberikan EX. Penghitung dimulai lagi saat mendapat EX atau musim berganti pada awal bulan WIB. Hasil biasa memiliki peluang sama untuk jenis karakter atau jimat. '
+        ? 'Hadiah berganti setiap 15 hari. Empat hadiah EX berpeluang sama. EX dijamin pada tarikan ke-30 dan hitungan berlanjut meski event berganti. Duplikat dadu EX memberi 3.000 koin. Hasil selain EX terbagi rata antara karakter dan jimat. Karakter UR selalu tokoh unggulan. '
         : 'Setiap kategori reguler memiliki penghitung sendiri. Jika belum mendapat UR, tarikan ke-40 dijamin UR. Penghitung kembali ke nol saat mendapat UR dan tetap tersimpan saat musim berganti. ') +
       (type === 'dice'
-        ? 'Dadu UR dipilih merata dari yang belum dimiliki sampai ketiganya lengkap. Duplikat dadu SR, SSR dan UR menghasilkan 600, 900 dan 1.800 koin. '
+        ? 'Dadu UR dipilih merata dari yang belum dimiliki sampai lengkap. Duplikat dadu SR, SSR dan UR menghasilkan 600, 900 dan 1.800 koin. '
         : '') +
-      (season || type === 'maps' ? 'Duplikat peta SR menghasilkan 750 koin, UR atau EX 2.500 koin. ' : '') +
+      (season || type === 'maps'
+        ? 'Gacha Peta mengutamakan UR yang belum dimiliki. Duplikat peta SR menghasilkan 750 koin, UR atau EX 2.500 koin. '
+        : '') +
       'Peluang setara untuk setiap item yang tersedia dalam jenis dan tingkat yang sama. Duplikat karakter atau jimat meningkatkan level hingga 3, lalu memberi 500 atau 300 koin.</p></details>',
     'gachaPanel',
   );
@@ -821,6 +821,9 @@ function showPull(skip) {
   drawing = null;
   P.lastPull = null;
   save();
+  showRewards(results, skip);
+}
+function showRewards(results, skip, passReward = null) {
   const items = results
     .map((r, i) => {
       const kind = r.kind || drawType,
@@ -859,15 +862,16 @@ function showPull(skip) {
     .join('');
   pop(
     'prizes',
-    'Hasil gacha',
-    '<div class="prizes n' +
+    passReward ? 'Hadiah Pass' : 'Hasil gacha',
+    (passReward ? '<div class="row rewards">' + reward(passReward.coins, passReward.gems) + '</div>' : '') +
+      '<div class="prizes n' +
       results.length +
       ' ' +
       (skip ? 'noDelay' : '') +
       '">' +
       items +
       '</div><div class="row">' +
-      btn('drawType:' + drawType, 'Kembali ke gacha') +
+      (passReward ? btn('pass', 'Kembali ke Pass') : btn('drawType:' + drawType, 'Kembali ke gacha')) +
       btn('close', 'Selesai', 'gold') +
       '</div>',
     'wide',
@@ -875,4 +879,108 @@ function showPull(skip) {
   $$('.prize').forEach((el, i) => (el.style.animationDelay = (skip ? 0 : i * 0.13) + 's'));
   sound.landmark();
   if (!skip) burst($('.panel'), 26);
+}
+
+function eventLabel(id) {
+  return Data.season().ids.includes(id) ? 'Gacha musiman' : 'Tersedia ' + endTime(Data.nextEvent(id));
+}
+function passLink() {
+  const { ready, level } = Progress.passStatus(P);
+  return action(
+    'pass',
+    img('kompas') +
+      '<span>Pass Bulanan<small>Lv. ' +
+      level +
+      ' / 100</small></span>' +
+      (ready ? '<i class="alert"></i>' : ''),
+    'passLink',
+  );
+}
+function openPass() {
+  const { xp, end, level, claimed, ready } = Progress.passStatus(P);
+  const pics = ['pahit', 'kipas', 'rangkong', 'toba', 'petiemas'];
+  const next = level === 100 ? 100 : level + 1;
+  const milestones = Progress.passKinds
+    .map((kind, i) => {
+      const goal = 20 * (i + 1);
+      return (
+        '<div class="passStop ' +
+        (claimed >= goal ? 'done' : level >= goal ? 'ready' : '') +
+        '"><strong>Lv. ' +
+        goal +
+        '</strong>' +
+        img(pics[i]) +
+        badge(i === 4 ? 'EX' : 'UR') +
+        '<b>' +
+        Data.pools[kind].name +
+        '</b>' +
+        '<small>' +
+        (claimed >= goal ? 'Diklaim' : level >= goal ? 'Siap diambil' : goal - level + ' lv lagi') +
+        '</small></div>'
+      );
+    })
+    .join('');
+  const streak = Array.from({ length: Math.min(5, 101 - next) }, (_, i) => {
+    const n = next + i,
+      prize = Progress.passPrize(n);
+    return (
+      '<div><small>Lv. ' +
+      n +
+      '</small>' +
+      (prize.kind
+        ? 'Gacha ' + Data.pools[prize.kind].name
+        : '<span class="loot">' +
+          (prize.coins ? img('coins') + fmt(prize.coins) : '') +
+          (prize.gems ? img('gems') + prize.gems : '') +
+          '</span>') +
+      '</div>'
+    );
+  }).join('');
+  pop(
+    'pass',
+    'Pass Bulanan',
+    '<div class="passScene" style="--pic:url(&quot;' +
+      art('niaga') +
+      '&quot;)">' +
+      '<small>Berakhir ' +
+      endTime(end) +
+      '</small><h3>Level ' +
+      level +
+      ' / 100</h3><progress value="' +
+      xp +
+      '" max="10000"></progress>' +
+      '<strong>' +
+      fmt(xp) +
+      ' XP Pass · ' +
+      (level === 100 ? 'Maksimal' : 100 - (xp % 100) + ' XP ke level berikutnya') +
+      '</strong></div>' +
+      '<div class="passRoad">' +
+      milestones +
+      '</div>' +
+      (level < 100 ? '<div class="passNext">' + streak + '</div>' : '') +
+      btn(
+        'claimPass',
+        ready
+          ? 'Ambil hadiah ' +
+              (claimed + 1 === level ? 'level ' + level : 'level ' + (claimed + 1) + '–' + level)
+          : level === 0
+            ? 'Selesaikan laga pertama'
+            : 'Hadiah sudah diambil',
+        'gold full',
+        !ready,
+      ) +
+      '<p>Selesaikan laga untuk meraih 250 XP Pass jika menang atau 150 XP jika kalah. Hadiah tiap 20 level berupa satu gacha bonus acak dari kategori tertera, termasuk EX dari event aktif di level 100. Gambar hanya contoh.</p>' +
+      '<p>XP dan hadiah yang belum diambil direset setiap awal bulan WIB. Level pemain dan koleksi tetap tersimpan. Menyerah atau kehabisan waktu di Ranked tidak menghasilkan XP.</p>',
+    'passPanel wide',
+  );
+}
+function collectPass() {
+  const result = Progress.claimPass(P);
+  if (!result) return openPass();
+  save();
+  renderHome();
+  sound.win();
+  if (result.draws.length) return showRewards(result.draws, false, result);
+  openPass();
+  toast('Hadiah Pass · +' + fmt(result.coins) + ' koin · +' + result.gems + ' berlian');
 }

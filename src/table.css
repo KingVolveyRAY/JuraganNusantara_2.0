@@ -1,0 +1,587 @@
+/* Area sentuh mengikuti bidang papan, tulisan tetap tegak saat kamera berputar. */
+#match {
+  --pad: max(1.15vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: max(1.6dvh, env(safe-area-inset-top));
+  --bottom: max(1.65dvh, env(safe-area-inset-bottom));
+  --dock: 6.35em;
+  font-size: clamp(10px, min(1.24vw, 2.05dvh), 20px);
+}
+#match:before {
+  background:
+    radial-gradient(ellipse at center, #00284311 12%, #001c39aa 92%),
+    var(--mapbg) center / cover;
+  filter: blur(7px) saturate(1.28);
+}
+.playArea {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.stage {
+  position: absolute;
+  inset: calc(var(--top) + 3.7em) var(--pad) calc(var(--bottom) + var(--dock));
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+#wood,
+#tiles,
+#pawns {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#wood {
+  filter: drop-shadow(0 1.7cqh 1cqh #04132385);
+}
+.sea {
+  inset: auto;
+  overflow: hidden;
+  background-size: cover;
+}
+#monster {
+  left: 42%;
+  bottom: 14%;
+  width: 18%;
+  height: 38%;
+}
+.dragon span {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.ship {
+  bottom: 16%;
+}
+.plot {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  color: #4a2a14;
+  letter-spacing: -0.025em;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.02;
+  pointer-events: auto;
+}
+.plot strong,
+.plot small {
+  font-weight: 1000;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0.06em #ffffff77;
+}
+.plot small {
+  font-size: 0.84em;
+  color: #78401d;
+}
+.plot .tokenArt {
+  height: calc(var(--tall) * 0.52);
+  max-width: 55%;
+  filter: drop-shadow(0 0.12em 0.08em #0006);
+}
+.plot.corner strong,
+.plot.tax strong,
+.plot.chance strong,
+.plot.market strong {
+  font-size: 0.89em;
+}
+.plot.chance strong {
+  color: white;
+  text-shadow: 0 1px #581285;
+}
+.plot.owned strong,
+.plot.owned small {
+  color: #fff;
+  text-shadow:
+    0 1px 2px #001328,
+    0 0 3px #001328;
+}
+.plot.owned strong {
+  display: none;
+}
+.plot.owned {
+  padding-top: calc(var(--tall) * 0.3);
+  flex-direction: row;
+  gap: 0.25em;
+}
+.plot.owned em {
+  font-style: normal;
+  font-size: 0.78em;
+  color: white;
+  background: #001d34b8;
+  border-radius: 0.32em;
+  padding: 0.14em;
+}
+.plot.long strong {
+  letter-spacing: -0.04em;
+  font-size: 0.86em;
+}
+.plot.eligible,
+.plot.step,
+.plot:focus-visible {
+  background: #fffca3a3;
+  box-shadow: inset 0 0 18px gold;
+}
+.plot.eligible {
+  animation: eligible 0.7s infinite alternate;
+}
+@keyframes eligible {
+  to {
+    background: #ffffc01c;
+  }
+}
+.plot.built {
+  animation: appear 0.4s;
+}
+.pawn {
+  transform: translate(-50%, -88%);
+}
+.jumper i {
+  font-size: clamp(8px, min(1.15cqw, 2.25cqh), 19px);
+  width: 1.9em;
+  height: 1.65em;
+  border-radius: 42%;
+}
+.boardNote,
+.cinema {
+  z-index: 15;
+}
+.boardNote {
+  bottom: 26%;
+}
+.boardHud {
+  position: absolute;
+  z-index: 10;
+  top: var(--top);
+  left: 50%;
+  translate: -50% 0;
+  height: auto;
+  background: none;
+  padding: 0;
+  gap: 0.65em;
+  border: 0;
+  box-shadow: none;
+}
+.boardHud .circle {
+  --round: 2.32em;
+  flex-shrink: 0;
+}
+.arena {
+  font-size: 1em;
+  padding: 0.18em 1em 0.18em 0.5em;
+  min-height: 2.7em;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #11465cfa, #051a30f7);
+  border: 1px solid #e6c377;
+  border-radius: 2em;
+  box-shadow: 0 0.18em 0 #031b28;
+}
+.arena img {
+  width: 2em;
+  height: 2em;
+}
+.arena small {
+  font-size: 0.78em;
+}
+#scores {
+  pointer-events: none;
+}
+.score {
+  position: absolute;
+  z-index: 4;
+  width: min(19vw, 16em);
+  min-height: 4.65em;
+  pointer-events: auto;
+  border: 1.5px solid color-mix(in srgb, var(--pc) 66%, white);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--pc) 32%, #062c3f), #071b2ef5 60%);
+  border-radius: 1.1em;
+  box-shadow:
+    0 0.22em 0 #021423,
+    0 0.38em 0.8em #00132169,
+    inset 0 2px #fff2;
+}
+.score:nth-child(1),
+.score:nth-child(2) {
+  top: var(--top);
+}
+.score:nth-child(3),
+.score:nth-child(4) {
+  bottom: var(--bottom);
+}
+.score:nth-child(even) {
+  left: var(--pad);
+}
+.score:nth-child(odd) {
+  right: var(--pad);
+}
+.score .avatar {
+  width: 3.48em;
+  height: 3.48em;
+  flex-shrink: 0;
+}
+.score small {
+  font-size: 0.93em;
+  margin-top: 0.17em;
+}
+.score > i {
+  width: 1.97em;
+  height: 1.55em;
+  border-radius: 0.6em;
+  left: 0.45em;
+}
+.score.current {
+  border-color: #ffe77d;
+  box-shadow:
+    inset 0 0 1em #ffc50d24,
+    0 0.24em #9b4d15,
+    0 0 1.2em #ffcf4270;
+}
+.score.current:after {
+  position: absolute;
+  top: -0.22em;
+  left: 19%;
+  right: 19%;
+  content: '';
+  height: 0.27em;
+  background: #fff9a7;
+  box-shadow: 0 0 0.74em #ffb400;
+  border-radius: 1em;
+}
+#controls {
+  position: absolute;
+  z-index: 5;
+  bottom: var(--bottom);
+  left: 50%;
+  translate: -50% 0;
+  min-height: 0;
+  width: min(55vw, 48em);
+  padding: 0.44em 0.67em;
+  display: grid;
+  grid-template-columns: 1.23fr 1.08fr 1.04fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.2em 0.64em;
+  border-color: #bcdeec93;
+  background: linear-gradient(175deg, #103c56f5, #04182ff5);
+  box-shadow:
+    0 0.25em 0 #011425,
+    0 0.35em 1em #00172985,
+    inset 0 1px #fffa;
+}
+#controls:empty {
+  display: none;
+}
+.turnText {
+  grid-area: 1/2;
+  font-size: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.abilityRow {
+  grid-area: 1/1/3/2;
+}
+.gauge {
+  grid-area: 2/2;
+}
+.throw {
+  grid-area: 1/3/3/4;
+  height: 2.32em;
+  font-size: 1.42em;
+  white-space: nowrap;
+  margin-bottom: 0.19em;
+}
+#controls:has(.waiting) {
+  display: flex;
+  width: auto;
+  min-width: 22vw;
+  gap: 0.32em;
+  padding: 0.66em 1.1em;
+}
+.waiting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  font-size: 0.94em;
+}
+#controls .waiting > :first-child {
+  margin: 0;
+  font-size: 0.54em;
+}
+.marketPort {
+  width: 100%;
+  height: clamp(55px, 21dvh, 180px);
+  object-fit: cover;
+  border-radius: 1em;
+}
+.marketBox .btn {
+  margin-top: 0.55em;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #match {
+    --dock: 5.25em;
+    font-size: clamp(9px, 2.52dvh, 13px);
+    --top: 1dvh;
+  }
+  .stage {
+    top: calc(var(--top) + 3.1em);
+  }
+  .score {
+    min-height: 0;
+    width: 20.5vw;
+    padding: 0.32em 0.44em;
+    gap: 0.44em;
+  }
+  .score .avatar {
+    width: 3em;
+    height: 3em;
+  }
+  .plot .tokenArt {
+    height: calc(var(--tall) * 0.48);
+  }
+  #controls {
+    width: 55vw;
+    gap: 0.15em 0.45em;
+    padding: 0.25em 0.4em;
+  }
+  .ability,
+  .parity {
+    padding: 0.24em;
+  }
+  .ability img {
+    display: none;
+  }
+  .throw {
+    font-size: 1.2em;
+    height: 2.6em;
+  }
+}
+@media (max-aspect-ratio: 1.05) {
+  #match {
+    --pad: 2vw;
+    --dock: 7.9em;
+    font-size: clamp(11px, min(3.1vw, 1.85dvh), 17px);
+  }
+  .stage {
+    inset: calc(var(--top) + 8.3em) 0.8vw calc(var(--bottom) + var(--dock) + 4.64em);
+  }
+  .boardHud {
+    gap: 0.6em;
+  }
+  .score {
+    width: 46.6vw;
+    min-height: 0;
+    gap: 0.5em;
+    padding: 0.42em 0.58em;
+  }
+  .score .avatar {
+    width: 3em;
+    height: 3em;
+  }
+  .score:nth-child(-n + 2) {
+    top: calc(var(--top) + 3.64em);
+  }
+  .score:nth-child(n + 3) {
+    bottom: calc(var(--bottom) + var(--dock));
+  }
+  #controls {
+    width: 96vw;
+    grid-template-columns: 0.98fr 1fr;
+    gap: 0.55em 0.58em;
+    padding: 0.55em;
+  }
+  .abilityRow {
+    grid-area: 2/1;
+  }
+  .turnText {
+    grid-area: 1/1;
+  }
+  .gauge {
+    grid-area: 1/2;
+  }
+  .throw {
+    grid-area: 2/2;
+    font-size: 1.34em;
+  }
+  .ability,
+  .parity {
+    padding: 0.15em 0.36em;
+  }
+  .ability img {
+    display: none;
+  }
+  #controls:has(.waiting) {
+    width: 80vw;
+    height: 6.4em;
+  }
+  .jumper i {
+    font-size: 2.06cqw;
+  }
+  .plot strong {
+    font-size: 1em;
+  }
+  .plot.owned em {
+    display: none;
+  }
+  .plot small {
+    font-size: 0.96em;
+  }
+  .plot.owned small {
+    background: #071a2d9c;
+    border-radius: 3px;
+    padding: 0.15em;
+  }
+  .boardNote {
+    bottom: 32%;
+  }
+}
+@media (max-width: 360px) {
+  .score .propCount {
+    display: none;
+  }
+}
+
+/* Gema elemen mengikuti waktu lempar, termasuk saat mode cepat. */
+.aura,
+.aura:before,
+.aura:after {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.aura {
+  z-index: -1;
+  width: calc(4.5 * var(--die));
+  max-width: 95%;
+  transform: rotateX(63deg);
+  background: radial-gradient(ellipse, #ffffff40, transparent 60%);
+  box-shadow:
+    inset 0 0 1.8em var(--glow),
+    0 0 1em var(--glow);
+  border: 0.18em solid var(--flare);
+  animation: whirl var(--cast) ease-out both;
+}
+.aura:before,
+.aura:after {
+  content: '';
+  inset: 4%;
+  border: 0.22em dashed var(--glow);
+}
+.aura:after {
+  inset: 13%;
+  border: 0.18em double #fffd;
+}
+.impact .aura {
+  animation: shock calc(0.75 * var(--cast)) ease-out both;
+}
+.impact .landedDie {
+  animation: dropDie calc(0.34 * var(--cast)) both;
+}
+.cast.EX .landedDie {
+  filter: drop-shadow(0 0 0.55em #ffde57);
+}
+.shard {
+  position: absolute;
+  z-index: -1;
+  font-size: min(10cqw, 12cqh);
+  width: 0.096em;
+  height: 0.18em;
+  filter: drop-shadow(0 0 5px var(--glow));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: scatter ease-out both;
+}
+.water .shard {
+  height: 0.13em;
+  width: 0.13em;
+  clip-path: none;
+  border-radius: 50%;
+  border: 2px solid #fffd;
+  box-shadow: inset 0 0.03em #fff9;
+}
+.feather .shard {
+  clip-path: none;
+  border-radius: 95% 8%;
+  height: 0.3em;
+  box-shadow: inset 0.04em 0 #fff9;
+}
+.fire .shard {
+  height: 0.42em;
+  border-radius: 100% 0 70% 0;
+  clip-path: none;
+  background: linear-gradient(#fffe7c, #ff3d03);
+  filter: drop-shadow(0 0 0.09em #f95a01);
+}
+@keyframes scatter {
+  from {
+    transform: rotate(var(--angle)) translateY(-0.44em);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--radius))) rotate(76deg) scale(0.25);
+  }
+}
+@keyframes whirl {
+  0% {
+    opacity: 0;
+    transform: rotateX(63deg) scale(0.2);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(63deg) rotate(130deg);
+  }
+}
+@keyframes shock {
+  to {
+    opacity: 0;
+    transform: rotateX(63deg) rotate(215deg) scale(2);
+  }
+}
+@keyframes dropDie {
+  from {
+    transform: translateY(12%) scale(0.8);
+  }
+  45% {
+    transform: translateY(-9%) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura,
+  .shard {
+    display: none;
+  }
+}
+#match:is([data-map='sawah'], [data-map='borneo'], [data-map='kawah']) .ship:after {
+  display: none;
+}
+#match:is([data-map='sawah'], [data-map='borneo'], [data-map='kawah']) .ship {
+  animation: glide 25s linear infinite;
+}
+@keyframes glide {
+  0% {
+    left: 65%;
+    bottom: 37%;
+  }
+  48% {
+    scale: 1 1;
+    left: 20%;
+    bottom: 44%;
+  }
+  50% {
+    scale: -1 1;
+    left: 20%;
+    bottom: 44%;
+  }
+  98% {
+    scale: -1 1;
+    left: 65%;
+    bottom: 37%;
+  }
+}

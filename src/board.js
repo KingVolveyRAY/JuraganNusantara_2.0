@@ -10,7 +10,6 @@ let game = null,
   run = 0,
   parity = null,
   gauge = null,
-  flat = false,
   paused = false;
 const myTurn = () => game && !game.p.bot && (!online || game.active === seat);
 const playerName = (id) => esc(game.players[id].name);
@@ -57,7 +56,7 @@ function startGame(fresh = false) {
       items: bot ? { [Data.randomItem(Data.pendants).id]: 1 } : human().items,
     });
   }
-  return enterGame(new Engine.Game(seats, P.activeTheme, P.limit), P.mode);
+  return enterGame(new Engine.Game(seats, P.activeTheme), P.mode);
 }
 async function enterGame(g, mode, net = null) {
   const token = ++run;
@@ -95,6 +94,7 @@ function persist() {
   }
 }
 function leaveGame() {
+  Table3D.unmount();
   sound.setScene('lobby');
   ++run;
   loadToken++;
@@ -124,10 +124,8 @@ function pauseMenu() {
     online ? 'Opsi bermain' : 'Permainan dijeda',
     '<p class="center">' +
       currentMap().name +
-      ' · Ronde ' +
-      game.round +
-      ' / ' +
-      game.limit +
+      ' · ' +
+      currentMap().desc +
       '</p>' +
       btn('close', 'Kembali bermain', 'gold full') +
       mixPanel(true) +
@@ -173,23 +171,20 @@ function mountBoard() {
     '<small>' +
     modes[localMode] +
     '</small></span></div>' +
-    '<div class="round"></div><div class="spacer"></div>' +
-    circle('journal', 'journal', 'Catatan permainan') +
     circle('cam', 'camera', 'Ganti sudut pandang') +
     action('speedNext', P.speed + '×', 'circle speed', 'Kecepatan') +
     circle('help', 'help', 'Cara main') +
     '</header>' +
-    '<div class="playArea"><div class="stage"><div class="surface ' +
-    (flat ? 'flat' : '') +
-    '"><div class="sea"><div class="glints">' +
+    '<div class="playArea"><div class="stage"><div class="sea"><div class="glints">' +
     particles(45) +
     '</div><div class="seaShine"></div><div class="ship">' +
-    img('ship') +
+    img({ kawah: 'antaboga', sawah: 'jump_cenderawasih', borneo: 'jump_cenderawasih' }[m.id] || 'ship') +
     '</div>' +
     birds +
     (m.id === 'pagi' ? '<div class="smoke"><i></i><i></i><i></i></div>' : '') +
-    '<div id="monster"></div></div><div id="tiles"></div><div id="pawns"></div></div><div class="cinema"></div><div class="boardNote"></div></div>' +
-    '<aside><div id="scores"></div><div id="journal"></div><div id="controls"></div></aside></div>';
+    '<div id="monster"></div></div><canvas id="wood" aria-hidden="true"></canvas><div id="tiles"></div><div id="pawns"></div><div class="cinema"></div><div class="boardNote"></div></div>' +
+    '<div id="scores"></div><div id="controls"></div></div>';
+  Table3D.mount();
   drawTiles();
   drawPawns();
   scoreboard();
@@ -197,21 +192,19 @@ function mountBoard() {
 function tileIcon(t) {
   return (
     { travel: 'ship', festival: 'gift', jail: 'island', start: 'flag' }[t.kind] ||
-    { chance: 'cards', tax: 'coins', tourism: 'island' }[t.type]
+    { market: 'padi', chance: 'cards', tax: 'coins', tourism: 'island' }[t.type]
   );
 }
 function building(t) {
   return t.type === 'tourism' ? 'island' : ['flag', 'villa', 'hotel', 'temple'][t.level];
 }
-const posCss = (t) => 'left:' + (t.c - 1) * 12.5 + '%;top:' + (t.r - 1) * 12.5 + '%';
 function drawTiles() {
   const picking = myTurn() && ['flight', 'festival'].includes(game.phase) && !busy;
   const legal = picking ? game.targets() : [];
   $('#tiles').innerHTML = game.tiles
     .map((t) => {
       const owned = t.owner != null,
-        image = owned ? building(t) : tileIcon(t),
-        group = Data.groups[t.group] || '#c4a35b';
+        image = t.cost ? null : tileIcon(t);
       const active = game.phase !== 'deal' && game.p.pos === t.id;
       const classes = [
         t.type,
@@ -225,66 +218,48 @@ function drawTiles() {
       return (
         '<button data-do="tile:' +
         t.id +
-        '" class="tile ' +
+        '" class="plot ' +
         classes +
-        '" style="' +
-        posCss(t) +
-        ';--group:' +
-        group +
-        ';--owner:' +
-        (colors[t.owner] || 'transparent') +
         '" aria-label="' +
         esc(t.name) +
         '">' +
-        (t.group ? '<i class="stripe"></i>' : '') +
         (image ? img(image, 'tokenArt') : '') +
         '<strong>' +
-        labelTile(t) +
+        (t.type === 'market' ? 'Pasar' : labelTile(t)) +
         '</strong>' +
         val +
-        (owned
-          ? '<em>' + (t.mult > 1 ? '×' + t.mult : 'P' + (game.order.indexOf(t.owner) + 1)) + '</em>'
-          : '') +
+        (owned ? '<em>' + (t.mult > 1 ? '×' + t.mult : 'P' + (t.owner + 1)) + '</em>' : '') +
         '</button>'
       );
     })
     .join('');
+  Table3D.paint();
 }
 function drawPawns() {
   $('#pawns').innerHTML = game.players
     .map((p, i) => {
       if (p.out) return '';
-      const at = game.tiles[p.pos],
-        group = game.players.filter((x) => !x.out && x.pos === p.pos),
-        num = group.indexOf(p);
-      const dx = (num - (group.length - 1) / 2) * Math.min(3.7, 12 / group.length);
       return (
         '<div class="pawn ' +
         (game.active === i ? 'current' : '') +
         '" id="pawn' +
         i +
-        '" style="left:' +
-        ((at.c - 0.5) * 12.5 + dx) +
-        '%;top:' +
-        (at.r - 0.42) * 12.5 +
-        '%;--pc:' +
+        '" style="--pc:' +
         colors[i] +
         ';--delay:' +
         i * -0.5 +
-        's;--multi:' +
-        (group.length > 1 ? 0.7 : 1) +
-        '"><div class="jumper">' +
+        's"><div class="jumper">' +
         img(p.hero) +
         '<i>' +
-        (game.order.indexOf(i) + 1 || '•') +
+        ('P' + (i + 1)) +
         '</i></div></div>'
       );
     })
     .join('');
+  Table3D.syncPawns();
 }
 function scoreboard() {
   const g = game;
-  $('.round').innerHTML = '<b>Ronde ' + g.round + '</b> / ' + g.limit;
   $('#scores').innerHTML = g.players
     .map(
       (p) =>
@@ -305,33 +280,10 @@ function scoreboard() {
         img('villa') +
         g.holdings(p).length +
         '</div><i>' +
-        (p.id + 1) +
+        ('P' + (p.id + 1)) +
         '</i></button>',
     )
     .join('');
-  $$('#scores .score').forEach((el, i) => {
-    el.style.order = g.order.indexOf(i);
-    el.querySelector('i').textContent = g.order.indexOf(i) + 1 || '•';
-  });
-  $('#journal').innerHTML =
-    '<button data-do="journal" class="logTitle">Catatan ' +
-    icon('right') +
-    '</button>' +
-    g.log.slice(0, 4).map(logRow).join('');
-}
-function logRow(e) {
-  return '<p><b style="color:' + colors[e.p] + '">' + playerName(e.p) + '</b> ' + esc(e.text) + '</p>';
-}
-function journal() {
-  pop(
-    'journal',
-    'Catatan laga',
-    '<div class="journal">' +
-      (game.log.length
-        ? game.log.map((e) => '<div><small>R' + e.round + '</small>' + logRow(e) + '</div>').join('')
-        : 'Belum ada giliran.') +
-      '</div>',
-  );
 }
 function playerInfo(i) {
   const p = game.players[i],
@@ -400,9 +352,11 @@ function tileInfo(i) {
         jail: 'Bayar tebusan, gunakan surat jalan atau lempar kembar untuk bebas.',
         festival: 'Tingkatkan sewa salah satu propertimu.',
       }[t.kind] ||
-      (t.type === 'tax'
-        ? 'Bayar 45 ribu per properti, minimal 90 ribu.'
-        : 'Dapatkan satu kartu acak dengan kejutan baik atau buruk.');
+      (t.type === 'market'
+        ? 'Jual cengkih, kirim kapal dagang, atau lindungi diri dari satu tagihan.'
+        : t.type === 'tax'
+          ? 'Bayar 45 ribu per properti, minimal 90 ribu.'
+          : 'Dapatkan satu kartu acak dengan kejutan baik atau buruk.');
   pop(
     'tile',
     t.name,
@@ -482,7 +436,7 @@ function controls() {
           : p.cooldown
             ? p.cooldown + ' giliran'
             : s.name;
-  const event = g.dragon && p.lastDragon !== g.round;
+  const event = g.dragon && p.lastDragon !== p.turns;
   $('#monster').innerHTML = event
     ? action(
         'dragon',
@@ -494,7 +448,14 @@ function controls() {
     : '';
   const picking = ['flight', 'festival'].includes(g.phase);
   const turn = ready ? 'Giliranmu' : myTurn() ? 'Giliran ' + playerName(p.id) : playerName(p.id) + ' bermain';
-  const headline = localMode === 'friends' ? 'Giliran ' + playerName(p.id) : turn;
+  const headline =
+    ready && p.target
+      ? 'Maju ' + p.target + ' langkah'
+      : ready && p.jail
+        ? 'Cari dadu kembar'
+        : localMode === 'friends'
+          ? 'Giliran ' + playerName(p.id)
+          : turn;
   $('#controls').innerHTML =
     '<div class="turnText" style="--pc:' +
     colors[p.id] +
@@ -527,17 +488,10 @@ function controls() {
         '<i></i></div>' +
         action(
           'roll',
-          img(Data.die[p.dice].rar === 'UR' ? p.dice : 'dice') + 'Lempar dadu',
+          img(['UR', 'EX'].includes(Data.die[p.dice].rar) ? p.dice : 'dice') + 'Lempar dadu',
           'throw',
-          'Lempar dadu',
-        ) +
-        '<div class="rollTip">' +
-        (p.jail
-          ? 'Cari dadu kembar untuk bebas'
-          : p.target
-            ? 'Pasti maju ' + p.target + ' langkah'
-            : 'Ketuk atau tahan untuk membidik') +
-        '</div>'
+          'Lempar dadu · Tahan untuk membidik',
+        )
       : '<div class="waiting">' +
         diePreview(p.dice) +
         '<span>' +
@@ -579,6 +533,23 @@ function promptChoice() {
   if (!myTurn()) return;
   const whose = localMode === 'friends' ? '<p class="center">' + playerName(g.active) + '</p>' : '';
   switch (g.phase) {
+    case 'market':
+      choiceBox(
+        'Pasar Rempah',
+        whose +
+          img('niaga', 'marketPort') +
+          '<p class="center">Pilih satu tawaran saudagar.</p>' +
+          btn('market:0', 'Jual cengkih  ·  +120 rb sekarang', 'full gold') +
+          btn('market:1', 'Kirim kapal  ·  +300 rb di Mulai', 'full') +
+          btn(
+            'market:2',
+            p.shield ? 'Perisai sudah aktif' : 'Perisai  ·  Bebas satu sewa atau pajak',
+            'full',
+            p.shield,
+          ),
+        'marketBox',
+      );
+      break;
     case 'build':
       choiceBox(
         (t.owner === null ? 'Beli ' : 'Bangun di ') + t.name,
@@ -711,6 +682,7 @@ async function waitGame(ms, token) {
 function refresh() {
   if (!game || busy) return;
   if (game.phase === 'end') return finishScreen();
+  // Sebagian simpanan sebelum v5 merekam laga lokal setelah pemilik sudah tersingkir.
   if (!online && localMode === 'solo' && game.players[seat].out) {
     while (game.phase !== 'end') game.act(...game.auto());
     return finishScreen();
@@ -857,7 +829,8 @@ async function hop(e, speed, token) {
   if (!pawn) return;
   const jump = $('.jumper', pawn),
     sprite = $('img', jump),
-    hero = game.players[e.p].hero;
+    p = game.players[e.p],
+    hero = p.hero;
   if (hero === 'gatotkaca' && !P.reduced) {
     sprite.src = art('crouch');
     if (!(await waitGame(speed(135), token))) return;
@@ -868,10 +841,10 @@ async function hop(e, speed, token) {
   for (let i = 1; i <= count; i++) {
     if (token !== run) return;
     const pos = e.fly ? e.to : (e.from + i) % 28,
-      t = game.tiles[pos],
       ms = speed(e.fly ? 770 : 178);
     const src = game.tiles[e.fly ? e.from : (pos + 27) % 28],
-      right = t.c > src.c;
+      right =
+        parseFloat(Table3D.position(p, pos, true).left) > parseFloat(Table3D.position(p, src.id, true).left);
     const facesRight = [
       'kancil',
       'buto',
@@ -888,7 +861,7 @@ async function hop(e, speed, token) {
       'cenderawasih',
       'saweri',
     ].includes(hero);
-    sprite.style.transform = right !== facesRight && t.c !== src.c ? 'scaleX(-1)' : '';
+    sprite.style.transform = right !== facesRight ? 'scaleX(-1)' : '';
     if (!P.reduced) {
       const glow = document.createElement('i');
       glow.className = 'wake';
@@ -904,7 +877,7 @@ async function hop(e, speed, token) {
     const tile = $('[data-do="tile:' + pos + '"]');
     tile?.classList.add('step');
     sound.hop();
-    const target = { left: (t.c - 0.5) * 12.5 + '%', top: (t.r - 0.42) * 12.5 + '%' };
+    const target = Table3D.position(p, pos, true);
     pawn.animate([{ left: pawn.style.left, top: pawn.style.top }, target], {
       duration: ms,
       easing: 'linear',
@@ -974,7 +947,20 @@ function animalResult(id, n, idx) {
       '#ffce8f',
       '#c61a13',
     ],
-  }[id];
+  }[id] || [
+    400,
+    390,
+    'M35 41 Q43 16 95 12 L227 1 Q265 -3 292 15 L350 47 Q371 74 332 79 L156 107 Q127 114 108 94 L44 62Z',
+    194,
+    51,
+    62,
+    -8,
+    36,
+    19,
+    Data.die[id].baseHex,
+    '#180d20',
+    Data.die[id].rimHex,
+  ];
   const dots = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][n];
   const mark = 'mark' + idx;
   const mask =
@@ -1039,13 +1025,32 @@ async function rollFx(e, stage, speed) {
     zamrud: ['#4fffbe', '#08ced7', '#b8ffc7'],
     majapahit: ['#ffbd0c', '#fff383', '#ff9823'],
     pusaka: ['#de71ef', '#9d8aff', '#fff0a4'],
-  }[skin];
+  }[skin] || [theme.rimHex, theme.pipHex, theme.baseHex];
+  const special = ['UR', 'EX'].includes(theme.rar);
+  const duration = speed(special ? 960 : 800);
+  const pitch = [146.83, 164.81, 184.99, 220, 246.94, 293.66, 329.63, 369.99][Data.dice.indexOf(theme) % 8];
+  const element = ['komodo', 'pesut', 'mendung', 'belawa', 'zamrud'].includes(skin)
+    ? 'water'
+    : ['rajawali', 'rangkong', 'merak', 'singa'].includes(skin)
+      ? 'feather'
+      : ['orangutan', 'nagaapi', 'macan', 'majapahit'].includes(skin)
+        ? 'fire'
+        : 'jade';
   stage.innerHTML =
     '<div class="cast ' +
     skin +
+    ' ' +
+    element +
+    ' ' +
+    theme.rar +
     '" style="--glow:' +
     palette[0] +
-    '"><div class="trail">' +
+    ';--flare:' +
+    palette[1] +
+    ';--cast:' +
+    duration +
+    'ms' +
+    '"><div class="aura"></div><div class="trail">' +
     particles(19, 'mote') +
     '</div><div class="diepic">' +
     dieFaces(skin) +
@@ -1056,9 +1061,9 @@ async function rollFx(e, stage, speed) {
     ' langkah' +
     (e.d1 === e.d2 ? ' · Kembar!' : '') +
     '</div></div>';
-  sound.dice();
+  sound.dice(pitch, duration);
   const boxes = $$('.cast .cube', stage);
-  const special = theme.rar === 'UR';
+
   if (special)
     boxes.forEach((cube, i) => {
       cube.classList.add('beast3d');
@@ -1068,29 +1073,63 @@ async function rollFx(e, stage, speed) {
       [sides[2].innerHTML, sides[n].innerHTML] = [sides[n].innerHTML, sides[2].innerHTML];
       sides[0].innerHTML = img(skin, 'sigil');
     });
-  const duration = speed(special ? 920 : 730);
+
   boxes.forEach((cube, i) => {
     const direction = i === 1 ? -1 : 1;
     const final = special
       ? 'rotateX(-25deg) rotateY(26deg)'
       : 'rotateX(-10deg) rotateY(' + direction * 13 + 'deg) ' + rot[i ? e.d2 : e.d1];
-    cube.animate(
-      [
-        { transform: 'translate3d(' + direction * 180 + '%,-70%,20px) rotateX(0deg) rotateY(0deg)' },
-        {
-          transform: 'translate3d(' + direction * 60 + '%,62%,70px) rotateX(264deg) rotateY(-130deg)',
-          offset: 0.38,
-        },
-        { transform: 'translate3d(0,-35%,40px) rotateX(450deg) rotateY(162deg)', offset: 0.68 },
-        { transform: 'translate3d(0,0,0) rotateX(720deg) rotateY(360deg) ' + final },
-      ],
-      { duration, easing: 'ease-out', fill: 'forwards' },
-    );
+    // Parabola terpisah untuk tiga pantulan, dengan tinggi dan putaran yang menyusut.
+    const arc = [
+      [0, -175, -136, 0],
+      [0.36, -65, 18, 314],
+      [0.68, -12, 10, 548],
+      [0.875, -3, 5, 667],
+      [1, 0, 0, 720],
+    ];
+    const frames = [];
+    for (let j = 1; j < arc.length; j++) {
+      const prev = arc[j - 1],
+        to = arc[j];
+      for (let k = j === 1 ? 0 : 1; k <= 8; k++) {
+        const u = k / 8;
+        const [offset, x, y, spin] = to.map((n, a) => prev[a] * (1 - u) + n * u);
+        const height = y - 4 * u * (1 - u) * [0, 31, 74, 31, 9][j];
+        frames.push({
+          offset,
+          transform:
+            'translate3d(' +
+            direction * x +
+            '%,' +
+            height +
+            '%,0) rotateX(' +
+            spin +
+            'deg) rotateY(' +
+            direction * spin +
+            'deg) ' +
+            final,
+        });
+      }
+    }
+    cube.animate(frames, { duration, fill: 'forwards' });
   });
   await need(duration);
   if (!stage.isConnected) return;
+  sound.land(pitch, theme.rar);
   if (e.d1 === e.d2) sound.double();
-  else sound.hop();
+  const cast = $('.cast', stage);
+  if (cast && !P.reduced) {
+    cast.classList.add('impact');
+    for (let i = 0; i < (theme.rar === 'EX' ? 32 : 20); i++) {
+      const ray = document.createElement('i');
+      ray.className = 'shard';
+      ray.style.setProperty('--angle', (360 * i) / (theme.rar === 'EX' ? 32 : 20) + 'deg');
+      ray.style.setProperty('--radius', 1.1 + Math.random() * 1.55 + 'em');
+      ray.style.backgroundColor = palette[i % 3];
+      ray.style.animationDuration = speed(470 + Math.random() * 410) + 'ms';
+      cast.append(ray);
+    }
+  }
   if (special)
     boxes.forEach((cube, i) => {
       const value = i ? e.d2 : e.d1;
@@ -1173,7 +1212,8 @@ function finishScreen() {
     });
     P.played++;
     P.builds += p.builds;
-    P.xp += rank === 0 ? 250 : 100;
+    const abandoned = online?.ranked && ['Lawan menyerah', 'Waktu giliran habis'].includes(reason);
+    if (!abandoned) game.xpReward = Progress.earnMatch(P, rank === 0);
     if (rank === 0) {
       P.wins++;
       sound.win();
@@ -1190,7 +1230,7 @@ function finishScreen() {
     '<h2>' +
     (rank === 0 && localMode !== 'friends' ? 'Kamu juara!' : playerName(ranking[0]) + ' menang!') +
     '</h2><p>' +
-    reason +
+    esc(reason) +
     '</p></div>' +
     ranking
       .map(
@@ -1208,6 +1248,13 @@ function finishScreen() {
       .join('') +
     (online?.ranked
       ? '<p class="rankResult">Ranked · ' + (online.delta > 0 ? '+' : '') + online.delta + ' poin liga</p>'
+      : '') +
+    (game.xpReward
+      ? '<div class="row matchXp">+' +
+        game.xpReward.playerXP +
+        ' XP pemain · ' +
+        (game.xpReward.passXP ? '+' + game.xpReward.passXP + ' XP Pass' : 'Pass penuh') +
+        '</div>'
       : '') +
     '<div class="row rewards">Hadiahmu ' +
     reward(prizeCoin[rank], prizeGem[rank]) +

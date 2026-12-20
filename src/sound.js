@@ -113,12 +113,17 @@ const sound = (() => {
     update();
   });
 
-  function play(node, when, duration, level) {
+  function play(node, when, duration, level, pan = 0) {
     const envelope = ctx.createGain();
     envelope.gain.setValueAtTime(0.0001, when);
     envelope.gain.linearRampToValueAtTime(level, when + 0.005);
     envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-    node.connect(envelope).connect(effectBus);
+    node.connect(envelope);
+    if (pan && ctx.createStereoPanner) {
+      const output = ctx.createStereoPanner();
+      output.pan.value = pan;
+      envelope.connect(output).connect(effectBus);
+    } else envelope.connect(effectBus);
   }
   function note(f, duration = 0.15, level = 0.18, delay = 0, kind = 'sine') {
     const when = ctx.currentTime + delay;
@@ -143,6 +148,68 @@ const sound = (() => {
     click.stop(when + 0.09);
     note(f / 4, 0.09, 0.122, delay, 'triangle');
   }
+
+  // Dua benda dengan resonansi badan kayu, benturan tepi, dan desis pendek.
+  function contact(when, pan, f, force) {
+    const noiseHit = ctx.createBufferSource(),
+      tone = ctx.createBiquadFilter();
+    noiseHit.buffer = noise;
+    tone.type = 'bandpass';
+    tone.frequency.setValueAtTime(f * 12, when);
+    tone.frequency.exponentialRampToValueAtTime(f * 4, when + 0.054);
+    tone.Q.value = 1.4;
+    noiseHit.connect(tone);
+    play(tone, when, 0.073, 0.38 * force, pan);
+    noiseHit.start(when);
+    noiseHit.stop(when + 0.095);
+    for (const [partial, gain, decay] of [
+      [1, 0.16, 0.146],
+      [2.48, 0.076, 0.083],
+      [4.17, 0.046, 0.055],
+    ]) {
+      const body = ctx.createOscillator();
+      body.frequency.setValueAtTime(f * partial * 1.11, when);
+      body.frequency.exponentialRampToValueAtTime(f * partial * 0.94, when + decay);
+      play(body, when, decay, force * gain, pan);
+      body.start(when);
+      body.stop(when + decay + 0.01);
+    }
+  }
+  function throwDice(pitch = 196, ms = 760) {
+    const start = ctx.currentTime,
+      dur = ms / 1000;
+    if (ms < 140) return;
+    const wind = ctx.createBufferSource(),
+      sweep = ctx.createBiquadFilter();
+    wind.buffer = noise;
+    wind.loop = true;
+    sweep.type = 'bandpass';
+    sweep.frequency.setValueAtTime(pitch, start);
+    sweep.frequency.exponentialRampToValueAtTime(pitch * 10, start + dur * 0.27);
+    sweep.frequency.exponentialRampToValueAtTime(220, start + dur * 0.6);
+    wind.connect(sweep);
+    play(sweep, start, dur * 0.68, 0.18);
+    wind.start(start);
+    wind.stop(start + dur * 0.7);
+    for (const [offset, intensity] of [
+      [0.04, 0.37],
+      [0.119, 0.27],
+      [0.36, 0.96],
+      [0.68, 0.73],
+      [0.875, 0.52],
+    ]) {
+      contact(start + dur * offset, -0.42, pitch * (0.92 + Math.random() * 0.13), intensity);
+      contact(start + dur * (offset + 0.046), 0.42, pitch * 1.24, intensity * 0.8);
+    }
+  }
+  function landDice(pitch = 196, rar = 'R') {
+    contact(ctx.currentTime, -0.25, 126, 0.95);
+    contact(ctx.currentTime + 0.039, 0.25, 156, 0.71);
+    note(pitch * 2, 0.46, 0.119, 0.025);
+    note(pitch * 4.04, 0.22, 0.043, 0.05);
+    if (rar === 'UR' || rar === 'EX')
+      phrase(rar === 'EX' ? [587, 740, 988, 1175] : [440, 587, 880], 0.052, 0.31, 0.094);
+  }
   // Motif D, E, F#, A dan B mengikuti kedua lagu.
   function phrase(values, gap = 0.072, duration = 0.27, level = 0.16) {
     values.forEach((f, i) => {
@@ -153,10 +220,8 @@ const sound = (() => {
   const patterns = {
     click: [0.105, () => note(880, 0.094, 0.136)],
     hop: [0.13, () => note(440, 0.14, 0.137, 0, 'triangle')],
-    dice: [
-      0.38,
-      () => [1760, 2349, 1480, 1976, 2637].forEach((n, i) => clack(n, [0, 0.043, 0.116, 0.2, 0.275][i])),
-    ],
+    dice: [0.7, throwDice],
+    land: [0.48, landDice],
     buy: [0.34, () => phrase([587, 740, 880])],
     landmark: [
       0.76,
@@ -188,10 +253,10 @@ const sound = (() => {
   const effects = Object.fromEntries(
     Object.entries(patterns).map(([k, [duration, run]]) => [
       k,
-      () => {
+      (...args) => {
         if (!effectsOn || !levels.fx || !ctx) return;
         duck(duration);
-        run();
+        run(...args);
       },
     ]),
   );

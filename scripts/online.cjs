@@ -4,8 +4,8 @@ for (const file of ['.env.local', '.env']) if (require('node:fs').existsSync(fil
 const origin = process.env.GAME_URL || 'http://127.0.0.1:3000';
 const second = process.env.SECOND_URL || origin;
 const players = [
-  { name: 'Tes A', hero: 'gatotkaca', dice: 'jati' },
-  { name: 'Tes B', hero: 'kancil', dice: 'mendung' },
+  { name: 'Tes A', hero: 'sri', dice: 'merak', items: { padi: 1 } },
+  { name: 'Tes B', hero: 'antaboga', dice: 'badak' },
 ];
 const sessions = [];
 async function send(path, data, expected = 200) {
@@ -35,7 +35,7 @@ async function test() {
   console.log('PASS peringkat nasional · hanya statistik publik');
   let code;
   try {
-    const a = await send(origin, { action: 'create', player: players[0], limit: 5 });
+    const a = await send(origin, { action: 'create', player: players[0], map: 'kawah' });
     code = a.code;
     sessions.push({ code, key: a.key, seat: a.seat });
     const b = await send(second, { action: 'join', code, player: players[1] });
@@ -44,6 +44,11 @@ async function test() {
     assert.ok(!JSON.stringify(b).includes(a.key));
     const first = await send(origin, { ...sessions[0], action: 'start' });
     assert.deepEqual(first.frame.state.deck, [1, 1]);
+    assert.equal(first.frame.state.map, 'kawah');
+    assert.equal(first.frame.state.players[0].dice, 'merak');
+    assert.equal(first.frame.state.players[0].items.padi, 1);
+    assert.equal(first.frame.state.tiles[17].type, 'market');
+    assert(!('limit' in first.frame.state));
     console.log('PASS create → join → start · 2 pemain, kartu tertutup');
     const card = { action: 'move', cmd: 'card', val: 0, seq: 0 };
     await send(second, { ...sessions[1], ...card }, 400);

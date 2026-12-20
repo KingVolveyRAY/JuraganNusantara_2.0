@@ -3,7 +3,6 @@ const Data = (() => {
   const STARTING_CASH = 1500000;
   const START_SALARY = 300000;
   const JAIL_BAIL = 150000;
-  const MAX_TURNS = 25;
   const GROUP_COLORS = {
     sumatera: { hex: '#b45309', name: 'Sumatera' },
     jabar: { hex: '#0e7490', name: 'Banten & Jabar' },
@@ -26,7 +25,6 @@ const Data = (() => {
       id: 'cangkang',
       name: 'Cangkang Surya',
       rar: 'EX',
-      season: 0,
       vals: [45000, 60000, 75000],
       desc: (lv) => 'Setiap pembangunan menghasilkan ' + [45, 60, 75][lv - 1] + ' ribu.',
     },
@@ -34,7 +32,6 @@ const Data = (() => {
       id: 'sisik',
       name: 'Mustika Basuki',
       rar: 'EX',
-      season: 1,
       vals: [10000, 14000, 18000],
       desc: (lv) => 'Terima ' + [10, 14, 18][lv - 1] + ' ribu per langkah hasil dadu.',
     },
@@ -115,6 +112,32 @@ const Data = (() => {
     },
   ];
 
+  for (const [id, name, rar, vals, prefix, unit] of [
+    ['gunungan', 'Gunungan Emas', 'UR', [80000, 110000, 140000], 'Tambahan gaji ', ' rb'],
+    ['kipas', 'Kipas Legong', 'UR', [0.1, 0.14, 0.18], 'Hemat biaya bangun ', '%'],
+    ['gong', 'Gong Agung', 'UR', [65000, 85000, 105000], 'Bonus dadu kembar ', ' rb'],
+    ['hudoq', 'Topeng Hudoq', 'UR', [0.45, 0.6, 0.75], 'Potongan pajak ', '%'],
+    ['kompas', 'Kompas Bahari', 'UR', [0.15, 0.2, 0.25], 'Diskon ambil alih ', '%'],
+    ['padi', 'Padi Sri', 'EX', [28000, 37000, 46000], 'Tambahan gaji per properti ', ' rb'],
+    ['mahkota', 'Mahkota Blorong', 'EX', [0.18, 0.23, 0.28], 'Pendapatan sewa naik ', '%'],
+    ['cakar', 'Cakar Antaboga', 'EX', [90000, 120000, 150000], 'Tambahan harta naga ', ' rb'],
+    ['teratai', 'Teratai Giok', 'EX', [60000, 80000, 100000], 'Bonus setiap kartu Takdir ', ' rb'],
+    [
+      'mutiara',
+      'Mutiara Laut',
+      'EX',
+      [70000, 95000, 120000],
+      'Bonus saat membeli atau meningkatkan properti ',
+      ' rb',
+    ],
+  ])
+    PENDANTS.push({
+      id,
+      name,
+      rar,
+      vals,
+      desc: (lv) => prefix + Math.round(vals[lv - 1] * (unit === '%' ? 100 : 0.001)) + unit + '.',
+    });
   const DICE_SKINS = [
     {
       id: 'jati',
@@ -212,6 +235,28 @@ const Data = (() => {
       perk: 'Dadu ganjil memberi 50 ribu. Bidikan lebih akurat 12 poin persentase.',
     },
   );
+
+  for (const [id, name, rar, baseHex, rimHex, amount, trigger, condition] of [
+    ['rangkong', 'Rangkong Borneo', 'UR', '#45343f', '#ffb832', 65000, 'high', 'Minimal 8 langkah'],
+    ['badak', 'Badak Jawa', 'UR', '#36528e', '#81ccff', 60000, 'even', 'Jumlah genap'],
+    ['pesut', 'Pesut Mahakam', 'UR', '#0e999f', '#66fff2', 90000, 'low', 'Maksimal 5 langkah'],
+    ['orangutan', 'Orangutan Leuser', 'UR', '#bc4013', '#ffac20', 165000, 'pair', 'Dadu kembar'],
+    ['belawa', 'Kura Belawa', 'UR', '#117855', '#9beb48', 60000, 'odd', 'Jumlah ganjil'],
+    ['rajawali', 'Garuda Kencana', 'EX', '#b51425', '#ffe458', 92000, 'high', 'Minimal 8 langkah'],
+    ['nagaapi', 'Naga Bara', 'EX', '#730d3a', '#ff3775', 240000, 'pair', 'Dadu kembar'],
+    ['merak', 'Merak Kahyangan', 'EX', '#123588', '#31f5d1', 95000, 'seven', 'Jumlah 6, 7 atau 8'],
+  ])
+    DICE_SKINS.push({
+      id,
+      name,
+      rar,
+      baseHex,
+      rimHex,
+      pipHex: '#fff3b6',
+      amount,
+      trigger,
+      perk: condition + ' memberi bonus ' + amount / 1000 + ' ribu.',
+    });
   const RAW_TILES = [
     {
       id: 0,
@@ -393,7 +438,7 @@ const Data = (() => {
       icon: '🦎',
       lm: 'komodo',
     },
-    { id: 17, r: 1, c: 4, side: 2, type: 'chance', name: 'Takdir', icon: '🎴' },
+    { id: 17, r: 1, c: 4, side: 2, type: 'market', name: 'Pasar Rempah' },
     {
       id: 18,
       r: 1,
@@ -525,6 +570,22 @@ const Data = (() => {
     { id: 'jail', title: 'Tersesat di Laut', desc: 'Masuk Gili Terasing!', good: false },
   ];
 
+  CHANCE_CARDS.push(
+    ...[
+      ['pasar', 'Pekan Rempah', 'Masuk Pasar Rempah dan pilih satu keuntungan.'],
+      ['sail', 'Angin Muson', 'Maju tiga petak dan jalankan aksinya.'],
+      ['shield', 'Payung Keraton', 'Tangkis satu tagihan sewa atau pajak.'],
+      ['rest', 'Mata Air Suci', 'Jurus siap lagi. Jurus sekali pakai tetap terbatas.'],
+      ['bird', 'Pesan Rangkong', 'Dapat dua kesempatan ganjil atau genap.'],
+      ['pearls', 'Selam Mutiara', 'Dapat 100 ribu dan 75 ribu per pulau wisata.'],
+      ['harvest', 'Lumbung Desa', 'Tambah 200 ribu saat melewati Mulai berikutnya.'],
+      ['fair', 'Pesta Lampion', 'Sewa satu properti acak naik. Tanpa properti, terima 120 ribu.'],
+      ['tide', 'Arus Selat', 'Lemparan berikutnya membawa 20 ribu per langkah.'],
+      ['roads', 'Perawatan Jalan', 'Bayar 40 ribu per properti, minimal 40 ribu.', false],
+      ['storm', 'Badai di Selat', 'Kembali dua petak dan jalankan aksinya.', false],
+      ['dock', 'Bea Pelabuhan', 'Bayar 100 ribu dan 50 ribu per pulau wisata.', false],
+    ].map(([id, title, desc, good = true]) => ({ id, title, desc, good })),
+  );
   // [kode, nama, tingkat, asal cerita/inspirasi, nama jurus, kemampuan, harga koin, harga berlian]
   const characters = [
     [
@@ -734,8 +795,37 @@ const Data = (() => {
       'Sang Penjaga',
       'Terima 12 ribu per langkah hasil dadu.',
     ],
+
+    ['pahit', 'Si Pahit Lidah', 'UR', 'Sumatra Selatan', 'Sumpah Batu', 'Sewa landmark naik 40%.'],
+    ['hijau', 'Putri Hijau', 'UR', 'Deli', 'Benteng Deli', 'Memulai laga dengan satu perisai.'],
+    ['kebo', 'Kebo Iwa', 'UR', 'Bali', 'Batu Penyangga', 'Diskon bangunan 20%.'],
+    [
+      'katak',
+      'Bujang Katak',
+      'UR',
+      'Bangka Belitung',
+      'Lompat Rawa',
+      'Dapat 130 ribu jika hasil dadu maksimal 5.',
+    ],
+    [
+      'bidara',
+      'Aji Bidara Putih',
+      'UR',
+      'Kutai',
+      'Titah Muara',
+      'Potongan pajak 60% dan bonus gaji 80 ribu.',
+    ],
+    ['sri', 'Dewi Sri', 'EX', 'Jawa dan Bali', 'Padi Berkah', 'Gaji bertambah 45 ribu per properti.'],
+    ['blorong', 'Nyi Blorong', 'EX', 'Jawa', 'Sisik Kencana', 'Sewa naik 20% dan modal bertambah 120 ribu.'],
+    [
+      'antaboga',
+      'Antaboga',
+      'EX',
+      'Wayang Jawa',
+      'Napas Bumi',
+      'Dapat 90 ribu saat dadu genap. Harta naga bertambah 80 ribu.',
+    ],
   ].map(([id, name, rar, region, skill, perk, buyCoins, buyGems]) => ({
-    season: id === 'keong' ? 0 : id === 'basuki' ? 1 : undefined,
     id,
     name,
     rar,
@@ -767,13 +857,12 @@ const Data = (() => {
       rar: 'UR',
       art: 'night',
       name: 'Teluk Naga',
-      desc: 'Naga laut muncul tiap 2 ronde dan membawa hadiah lebih besar.',
+      desc: 'Naga laut muncul tiap dua giliranmu dan membawa hadiah lebih besar.',
     },
     {
       id: 'istana',
       art: 'istanamas',
       rar: 'EX',
-      season: 0,
       name: 'Istana Keong Mas',
       desc: 'Setiap pembangunan mengembalikan 35 ribu kepada pemain.',
     },
@@ -781,11 +870,20 @@ const Data = (() => {
       id: 'kayangan',
       art: 'alamnaga',
       rar: 'EX',
-      season: 1,
       name: 'Kayangan Basuki',
-      desc: 'Naga laut muncul setiap ronde dan membawa hadiah 60 ribu.',
+      desc: 'Naga laut muncul setiap giliranmu dan membawa hadiah 60 ribu.',
     },
   ];
+
+  maps.push(
+    ...[
+      ['toba', 'Danau Toba', 'UR', 'Potongan pajak 40% untuk semua pemain.'],
+      ['padar', 'Teluk Padar', 'UR', 'Sewa semua pulau wisata naik 50%.'],
+      ['borneo', 'Rimba Kalimantan', 'UR', 'Biaya membangun hotel dan landmark turun 20%.'],
+      ['sawah', 'Lembah Dewi Sri', 'EX', 'Bonus panen 30 ribu per properti ketika melewati Mulai.'],
+      ['kawah', 'Gua Antaboga', 'EX', 'Dadu kembar membawa 100 ribu dari gua kristal.'],
+    ].map(([id, name, rar, desc]) => ({ id, art: id, name, rar, desc })),
+  );
   const groups = {
     sumatera: '#fb8037',
     jabar: '#26d2dc',
@@ -800,19 +898,56 @@ const Data = (() => {
   const rates = { 1: [61, 32, 6, 1], 5: [52, 35, 10, 3], 10: [41, 38, 15, 6] };
   const specialRates = { 1: [55, 30, 10, 3, 2], 5: [42, 34, 14, 6, 4], 10: [30, 34, 19, 10, 7] };
   const levels = ['R', 'SR', 'SSR', 'UR', 'EX'];
+
+  // Interval tetap mulai tengah malam WIB, termasuk ketika melintasi batas bulan.
+  const eventStart = Date.UTC(2026, 0, 1) - 7 * 3600000,
+    windowMs = 15 * 86400000;
+  const festival = [
+    ['Kirab Keong Mas', 'keong', 'istana'],
+    ['Gelora Basuki', 'basuki', 'kayangan'],
+    ['Pesona Blorong', 'blorong', 'istana'],
+    ['Panen Kencana', 'sri', 'sawah'],
+    ['Bara Antaboga', 'antaboga', 'kawah'],
+  ];
   const season = (now = Date.now()) => {
-    const t = new Date(+now + 7 * 3600000),
-      idx = t.getUTCMonth() % 2;
+    const idx = Math.floor((+now - eventStart) / windowMs);
+    const pick = (arr) => arr[((idx % arr.length) + arr.length) % arr.length];
+    const [name, hero, mapId] = pick(festival);
+    const charm = pick(PENDANTS.filter((x) => x.rar === 'EX')).id;
+    const dice = pick(DICE_SKINS.filter((x) => x.rar === 'EX')).id;
+    const ur = pick([
+      'pahit',
+      'hijau',
+      'kebo',
+      'katak',
+      'bidara',
+      'lutung',
+      'jonggrang',
+      'cindaku',
+      'burung',
+      'biwar',
+      'rangda',
+    ]);
     return {
       idx,
-      key: t.toISOString().slice(0, 7),
-      name: idx ? 'Gelora Basuki' : 'Kirab Keong Mas',
-      hero: idx ? 'basuki' : 'keong',
-      charm: idx ? 'sisik' : 'cangkang',
-      map: maps[idx + 3],
-      ends: new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 1) - 7 * 3600000),
+      key: 'E' + idx,
+      name,
+      hero,
+      charm,
+      dice,
+      ur,
+      map: maps.find((x) => x.id === mapId),
+      ids: [hero, charm, dice, mapId],
+      ends: new Date(eventStart + (idx + 1) * windowMs),
     };
   };
+  function nextEvent(id, now = Date.now()) {
+    for (let i = 0; i < 7; i++) {
+      const event = season(now);
+      if (event.ids.includes(id)) return new Date(+event.ends - windowMs);
+      now = event.ends;
+    }
+  }
   const randomItem = (list, rng = Math.random) => list[Math.floor(rng() * list.length)];
   function shuffle(list, rng = Math.random) {
     const a = [...list];
@@ -851,7 +986,7 @@ const Data = (() => {
       coins: 4000,
       gems: 80,
       art: ['ship', 'dragon'],
-      prizes: 'Jimat R · Senja Bali SR · Karakter SSR · Teluk Naga UR',
+      prizes: 'Jimat R · Senja Bali SR · Karakter SSR · 4 peta UR',
     },
     season: { name: 'Musiman', coins: 4800, gems: 96 },
   };
@@ -862,20 +997,27 @@ const Data = (() => {
   }
   function rewardType(type, level, rng) {
     if (type === 'season')
-      return randomItem(level === 4 ? ['chars', 'pendants', 'maps'] : ['chars', 'pendants'], rng);
+      return randomItem(level === 4 ? ['chars', 'pendants', 'maps', 'dice'] : ['chars', 'pendants'], rng);
     if (type === 'dice') return level === 0 ? 'pendants' : 'dice';
     if (type === 'maps') return ['pendants', 'maps', 'chars', 'maps'][level];
     return type;
   }
   function award(profile, kind, rar, event, rng) {
     const catalog = { chars: characters, pendants: PENDANTS, maps, dice: DICE_SKINS }[kind];
-    let options = catalog.filter((x) => x.rar === rar && (rar !== 'EX' || x.season === event.idx));
-    // Dadu UR berikutnya selalu baru sampai ketiganya lengkap.
+    let options = catalog.filter((x) => x.rar === rar && (rar !== 'EX' || event.ids.includes(x.id)));
+    if (kind === 'chars' && rar === 'UR' && event.featured)
+      options = options.filter((x) => x.id === event.ur);
+    if (kind === 'maps' && rar === 'UR') {
+      const missing = options.filter((m) => !profile.ownedMaps[m.id]);
+      if (missing.length) options = missing;
+    }
     if (kind === 'dice' && rar === 'UR') {
       const missing = options.filter((d) => !profile.ownedDice.includes(d.id));
       if (missing.length) options = missing;
     }
-    const { id } = randomItem(options, rng);
+    return grant(profile, kind, randomItem(options, rng));
+  }
+  function grant(profile, kind, { id, rar }) {
     const owned = {
       chars: profile.ownedChars,
       pendants: profile.pendants,
@@ -891,7 +1033,7 @@ const Data = (() => {
         : {
             chars: 500,
             pendants: 300,
-            dice: { SR: 600, SSR: 900, UR: 1800 }[rar],
+            dice: { SR: 600, SSR: 900, UR: 1800, EX: 3000 }[rar],
             maps: rar === 'SR' ? 750 : 2500,
           }[kind];
     profile.coins += refund;
@@ -900,6 +1042,13 @@ const Data = (() => {
     } else owned[id] = level;
     return { id, rar, kind, level, refund, isNew: previous === 0 };
   }
+  // Gacha bonus Pass tidak memakai saldo atau mengubah penghitung gacha berbayar.
+  function passDraw(profile, kind, rng = Math.random, now = Date.now()) {
+    const event = season(now);
+    return kind === 'season'
+      ? award(profile, rewardType('season', 4, rng), 'EX', event, rng)
+      : award(profile, kind, 'UR', event, rng);
+  }
   // Harga dibayar satu kali sebelum animasi. Lewati tidak mengundi ulang.
   function draw(profile, type, currency, n, rng = Math.random, now = Date.now()) {
     const cost = price(type, currency, n);
@@ -907,10 +1056,11 @@ const Data = (() => {
       return [];
     profile[currency] -= cost;
     const special = type === 'season',
-      event = season(now),
+      event = { ...season(now), featured: special },
       weights = (special ? specialRates : rates)[n],
       results = [];
-    if (special && profile.pity?.key !== event.key) profile.pity = { key: event.key, count: 0 };
+    if (special && profile.pity?.key !== event.key)
+      profile.pity = { key: event.key, count: profile.pity?.count || 0 };
     if (!special) profile.urPity ??= {};
     for (let i = 0; i < n; i++) {
       let v = rng() * 100;
@@ -937,6 +1087,8 @@ const Data = (() => {
     specialRates,
     levels,
     season,
+    nextEvent,
+    passDraw,
     characters,
     hero: byId(characters),
     pendants: PENDANTS,
@@ -951,7 +1103,6 @@ const Data = (() => {
     cash: STARTING_CASH,
     salary: START_SALARY,
     bail: JAIL_BAIL,
-    rounds: MAX_TURNS,
     shuffle,
     randomItem,
     price,

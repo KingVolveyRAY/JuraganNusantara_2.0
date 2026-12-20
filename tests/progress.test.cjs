@@ -102,13 +102,14 @@ test('Peluang UR dan EX, jaminan per paket dan semua katalog UR', () => {
 });
 
 test('Gacha musiman menjamin EX ke-30, pergantian hadiah dan konversi peta duplikat', () => {
-  for (const moment of [at, at + 1]) {
+  const boundary = +D.season(at).ends;
+  for (const moment of [boundary - 1, boundary]) {
     const season = D.season(moment);
-    for (const [i, item] of [season.hero, season.charm, season.map.id].entries()) {
+    for (const [i, item] of [season.hero, season.charm, season.map.id, season.dice].entries()) {
       const p = make();
       p.pity = { key: season.key, count: 29 };
       const draw = () => {
-        const rolls = [0, (i + 0.5) / 3, 0];
+        const rolls = [0, (i + 0.5) / 4, 0];
         return D.draw(p, 'season', 'gems', 1, () => rolls.shift(), moment)[0];
       };
       assert.equal(draw().id, item);
@@ -120,11 +121,11 @@ test('Gacha musiman menjamin EX ke-30, pergantian hadiah dan konversi peta dupli
       }
     }
   }
-  assert.notEqual(D.season(at).idx, D.season(at + 1).idx);
+  assert.notEqual(D.season(at).idx, D.season(boundary).idx);
   const p = make();
   p.pity = { key: D.season(at).key, count: 29 };
-  assert.equal(D.draw(p, 'season', 'gems', 1, () => 0, at + 1)[0].rar, 'R');
-  assert.deepEqual(p.pity, { key: D.season(at + 1).key, count: 1 });
+  assert.equal(D.draw(p, 'season', 'gems', 1, () => 0, boundary)[0].rar, 'EX');
+  assert.deepEqual(p.pity, { key: D.season(boundary).key, count: 0 });
 });
 
 test('Katalog dan aturan pembelian menolak seluruh UR dan EX tanpa mengubah saldo', () => {
@@ -201,13 +202,15 @@ test('Gacha Dadu mengutamakan UR unik, peta tersimpan, dan pemilik lama tetap bi
     selectedDice: 'singa',
     activeTheme: 'malam',
   });
-  for (const item of ['macan', 'komodo', 'macan']) {
+  for (const item of ['macan', 'komodo', 'rangkong', 'badak', 'pesut', 'orangutan', 'belawa', 'macan']) {
     const r = [0.999, 0];
     const roll = D.draw(profile, 'dice', 'coins', 1, () => r.shift())[0];
     assert.equal(roll.id, item);
-    assert.equal(roll.refund, profile.ownedDice.length === 5 && !roll.isNew ? 1800 : 0);
+    assert.equal(roll.refund, !roll.isNew ? 1800 : 0);
   }
-  assert.equal(profile.ownedDice.length, 5);
+  assert.equal(profile.ownedDice.length, 10);
+  for (const id of ['borneo', 'padar', 'toba'])
+    assert.equal(D.draw(profile, 'maps', 'gems', 1, () => 0.999)[0].id, id);
   assert.equal(D.draw(profile, 'maps', 'gems', 1, () => 0.999)[0].refund, 2500);
   const saved = P.clean(profile);
   assert.deepEqual(
@@ -216,6 +219,78 @@ test('Gacha Dadu mengutamakan UR unik, peta tersimpan, dan pemilik lama tetap bi
   );
   const fresh = make();
   const item = D.draw(fresh, 'maps', 'coins', 1, () => 0.999)[0];
-  assert.equal(item.id, 'malam');
-  assert.ok(P.clean(fresh).ownedMaps.malam);
+  assert.equal(item.id, 'borneo');
+  assert.ok(P.clean(fresh).ownedMaps.borneo);
+});
+
+test('Festival 15 hari WIB mencakup semua EX dan tokoh UR tanpa putus', () => {
+  const ex = new Set(),
+    ur = new Set();
+  let now = +D.season(at).ends;
+  for (let i = 0; i < 11; i++) {
+    const e = D.season(now);
+    assert.equal(+e.ends - now, 15 * 86400000);
+    assert.equal(e.ends.getUTCHours(), 17);
+    assert.equal(e.key, D.season(+e.ends - 1).key);
+    assert.notEqual(e.hero, D.season(e.ends).hero);
+    assert.notEqual(e.ur, D.season(e.ends).ur);
+    const r = [0.965, 0, 0];
+    assert.equal(D.draw(make(), 'season', 'gems', 1, () => r.shift(), now)[0].id, e.ur);
+    for (const id of e.ids) {
+      ex.add(id);
+      assert.equal(+D.nextEvent(id, now), now);
+    }
+    ur.add(e.ur);
+    now = +e.ends;
+  }
+  for (const [list, total, nUR, nEX] of [
+    [D.characters, 35, 11, 5],
+    [D.dice, 16, 8, 3],
+    [D.maps, 10, 4, 4],
+    [D.pendants, 21, 6, 7],
+  ]) {
+    assert.equal(list.length, total);
+    assert.equal(list.filter((x) => x.rar === 'UR').length, nUR);
+    assert.equal(list.filter((x) => x.rar === 'EX').length, nEX);
+    for (const o of list.filter((x) => x.rar === 'EX')) {
+      assert(ex.has(o.id));
+      assert(+D.nextEvent(o.id, at) <= at + 7 * 15 * 86400000);
+    }
+  }
+  assert.equal(ur.size, 11);
+});
+test('Pass 100 level, gacha bonus per 20 level, anti klaim ganda, sinkronisasi dan pergantian bulan', () => {
+  let p = make();
+  assert.equal(P.claimPass(p, at), undefined);
+  P.earnMatch(p, false, at);
+  assert.equal(p.xp, 100);
+  assert.equal(p.pass.xp, 150);
+  P.earnMatch(p, true, at);
+  assert.equal(p.xp, 350);
+  assert.equal(P.passStatus(p, at).level, 4);
+  const r = P.claimPass(p, at);
+  assert(r.coins > 0 && r.gems > 0);
+  assert.equal(r.draws.length, 0);
+  assert.equal(P.claimPass(P.clean(p), at), undefined);
+  for (let i = 0; i < 40; i++) P.earnMatch(p, true, at);
+  assert.equal(p.pass.xp, 10000);
+  p = P.clean(p);
+  const loot = P.claimPass(p, at, () => 0);
+  assert.deepEqual(
+    loot.draws.map((x) => x.kind),
+    ['chars', 'pendants', 'dice', 'maps', 'chars'],
+  );
+  assert.deepEqual(
+    loot.draws.map((x) => x.rar),
+    ['UR', 'UR', 'UR', 'UR', 'EX'],
+  );
+  assert.equal(P.claimPass(P.clean(p), at), undefined);
+  assert.equal(P.passStatus(p, at + 1).level, 0);
+  const xp = p.xp;
+  P.earnMatch(p, false, at + 1);
+  assert.equal(p.xp, xp + 100);
+  assert.equal(p.pass.xp, 150);
+  assert.equal(p.pass.claimed, 0);
+  assert(p.ownedChars[loot.draws[4].id]);
+  assert.equal(p.pity.count, 0);
 });

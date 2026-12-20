@@ -295,7 +295,7 @@ const League = (() => {
         (me?.last
           ? '<p class="hint">Laga terakhir · ' + (me.last.delta > 0 ? '+' : '') + me.last.delta + ' poin</p>'
           : '') +
-        '<p>Duel ranked 1 lawan 1 · 5 ronde. Semua memakai jagoan bintang satu dan dadu Jati tanpa jimat. Batas 75 detik per aksi. Menyerah atau kehabisan waktu berarti kalah.</p>' +
+        '<p>Duel ranked 1 lawan 1. Semua memakai jagoan bintang satu dan dadu Jati tanpa jimat. Batas 75 detik per aksi. Menyerah atau kehabisan waktu berarti kalah.</p>' +
         (me && !me.active ? '<div class="draft">' + draft + '</div>' : '') +
         (me
           ? btn(

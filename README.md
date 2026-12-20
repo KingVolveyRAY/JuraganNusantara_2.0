@@ -5,16 +5,21 @@
   <a href="https://juragan-nusantara-2-0.vercel.app/"><img alt="Main sekarang" src="https://img.shields.io/badge/MAIN_SEKARANG-F9BB37?style=for-the-badge"></a>
   <a href="#pasang-di-hp"><img alt="Pasang PWA" src="https://img.shields.io/badge/PASANG_DI_HP-087A87?style=for-the-badge&amp;logo=pwa&amp;logoColor=white"></a>
   <a href="assets/layar.mp3"><img alt="Dengarkan musik" src="https://img.shields.io/badge/LAYAR_KHATULISTIWA-743FB4?style=for-the-badge"></a>
-  <p>2–4 pemain · 28 petak · 27 karakter · 11 jimat · 8 dadu · 5 peta</p>
+  <p>2–4 pemain · 28 petak · 35 karakter · 21 jimat · 16 dadu · 10 peta</p>
 </div>
 
-| Liga Nusantara | Dadu Macan Kerinci | Misi dan peti | Gelora Basuki |
+| Liga Nusantara | Dadu Merak Kahyangan | Pass Bulanan | Gacha 15 hari |
 |:---:|:---:|:---:|:---:|
-| ![Pilih satu dari empat jagoan liga](docs/liga.webp) | ![Dadu harimau di Teluk Naga](docs/dadu.webp) | ![Tiga peti untuk misi harian](docs/misi.webp) | ![Gacha musiman dengan tiga hadiah eksklusif](docs/musiman.webp) |
+| ![Pilih satu dari empat jagoan liga](docs/liga.webp) | ![Dadu merak di Teluk Padar](docs/dadu.webp) | ![Lima hadiah utama Pass Bulanan](docs/pass.webp) | ![Gacha musiman dengan empat hadiah eksklusif](docs/musiman.webp) |
 
 ## Main dulu
 
-[Buka game di browser](https://juragan-nusantara-2-0.vercel.app/). Untuk laga pertama, coba **Gatotkaca**, **Lawan Bot**, dan **5 ronde**. Ambil satu kartu tertutup untuk menentukan urutan. Ketuk dadu untuk melempar, atau tahan lalu lepaskan untuk membidik rentang angka. Di desktop, gunakan spasi.
+![Papan perspektif dengan petak timbul, empat pemain dan rumah bertingkat](docs/papan.webp)
+
+Ketuk ikon kamera untuk memutar papan 90°. Nomor P1–P4 menandai tempat duduk yang tetap di setiap sudut. Kartu di awal laga menentukan siapa yang melangkah lebih dulu. Di layar tegak, ketuk nama singkat suatu petak untuk melihat keterangan lengkapnya.
+
+
+[Buka game di browser](https://juragan-nusantara-2-0.vercel.app/). Untuk laga pertama, coba **Gatotkaca** di mode **Lawan Bot**. Ambil satu kartu tertutup untuk menentukan urutan. Ketuk dadu untuk melempar, atau tahan lalu lepaskan untuk membidik rentang angka. Di desktop, gunakan spasi.
 
 Beli kota, lengkapi satu warna untuk menggandakan sewa, dan tingkatkan hotel menjadi landmark yang kebal akuisisi. Ketuk naga laut sebelum melempar untuk mengambil hartanya. Jurus **Kompas** Gatotkaca bisa membawamu ke petak incaran dengan jumlah langkah yang tepat.
 
@@ -23,20 +28,22 @@ Beli kota, lengkapi satu warna untuk menggandakan sewa, dan tingkatkan hotel men
 | Lawan bot | Mulai Main | 1 pemain dengan 1–3 bot. Simpan dan lanjutkan kapan saja. |
 | Lokal | Mode → Lokal | 2–4 pemain bergantian di satu layar. Peringkat pemain utama menentukan hadiah profil. |
 | Ruang online | Mode → Online | Tuan rumah membagikan kode ruang enam karakter ke teman. Minimal dua pemain untuk mulai. |
-| Ranked | Ranked → Cari lawan | Duel antarpemain selama 5 ronde. Poin Elo menentukan peringkat nasional. |
+| Ranked | Ranked → Cari lawan | Duel antarpemain tanpa batas jumlah giliran. Poin Elo menentukan peringkat nasional. |
 
 <details>
 <summary><strong>Strategi dan aturan lengkap</strong></summary>
 
 
 - Modal dasar Rp1.500.000. Setiap bintang tambahan menaikkan modal Rp50.000. Gaji dasar Rp300.000 setiap melewati Mulai.
-- Pemenang ditentukan oleh aset saat ronde berakhir. Aset dihitung dari kas dan nilai dasar semua properti, termasuk bangunannya. Jika seri, kas lalu nomor urut bermain menjadi penentu.
-- Menang langsung dengan menguasai tiga kelompok warna lengkap, semua properti dalam satu sisi, ketiga wisata, atau menjadi satu-satunya pemain yang belum bangkrut.
+- Begitu satu pemain bangkrut, pemilik properti yang menagih sewa menang. Jika penyebabnya pajak, kas ditambah nilai properti menentukan pemenang. Saat seri, kas dan nomor urut bermain menjadi penentu.
+- Menang langsung dengan melengkapi **dua kelompok warna kota**, satu sisi penuh atau tiga pulau wisata.
+- Saat pemain terdepan melewati Mulai untuk keempat kalinya, sewa menjadi 1,5× di seluruh papan. Tambahkan 0,5× lagi setiap kali rekor putaran tersebut bertambah.
+- Ada **21 kartu Takdir**. Di **Pasar Rempah**, segera jual cengkih seharga Rp120.000, tunggu hingga melewati Mulai untuk menerima Rp300.000 dari kapal dagang, atau ambil perisai untuk satu tagihan.
 - Kota dapat dibeli sebagai kapling, vila, atau hotel. Mendarat lagi untuk meningkatkan hingga landmark. Landmark kebal akuisisi. Satu warna lengkap menggandakan sewa.
 - Dadu kembar memberi lemparan ekstra. Tiga kembar berturut-turut membawa pemain ke Gili Terasing. Keluar dengan tebusan, surat jalan, lemparan kembar, atau menunggu maksimal tiga giliran.
 - Kemampuan bawaan aktif otomatis. Jurus aktif digunakan sebelum melempar dan pulih setelah tiga giliran, kecuali Terbang yang hanya sekali per laga. Kompas diprioritaskan di atas bonus tambahan langkah.
 - Gunakan **Bebas** untuk mengatur ganjil atau genap hingga tiga kali. Ketuk petak dan profil lawan untuk membaca harga, jurus, dan aset.
-- Pilih 5, 12, atau 25 ronde dalam mode santai. Atur kecepatan hingga 4× atau kurangi animasi di Pengaturan. Gunakan **Simpan dan ke lobi** untuk menjeda laga di perangkat sendiri.
+- Atur kecepatan hingga 4× atau kurangi animasi di Pengaturan. Gunakan **Simpan dan ke lobi** untuk menjeda laga di perangkat sendiri.
 - Di ruang online, server menyembunyikan kartu dan memeriksa giliran. Jika seseorang keluar, memuat ulang, atau tidak merespons selama 65 detik, bot bisa mengambil alih pada permintaan berikutnya.
 
 </details>
@@ -44,7 +51,7 @@ Beli kota, lengkapi satu warna untuk menggandakan sewa, dan tingkatkan hotel men
 ## Simpan koleksi dan masuk liga
 
 1. Ketuk **profil Komo → Sinkronisasi progres → Aktifkan sinkronisasi**. Simpan kode pribadi di pengelola sandi. Siapa pun yang memegangnya dapat mengakses profil. Kode ini berbeda dari kode ruang yang dibagikan kepada teman.
-2. Di perangkat lain pilih **Hubungkan kode lain**, periksa nama dan saldo lalu pilih **Muat versi Neon**. Nama, XP, koleksi, mata uang, statistik, hadiah dan progres misi ikut berpindah. Laga solo yang belum selesai serta pengaturan suara tetap di perangkat asal.
+2. Di perangkat lain pilih **Hubungkan kode lain**, periksa nama dan saldo lalu pilih **Muat versi Neon**. Nama, XP, koleksi, mata uang, statistik, hadiah, Pass Bulanan dan progres misi ikut berpindah. Laga solo yang belum selesai serta pengaturan suara tetap di perangkat asal.
 3. Jika kedua perangkat mengubah progres, bandingkan kedua versi di **Sinkronkan sekarang** lalu pilih satu untuk dipertahankan. Hindari memainkan satu profil serentak di dua perangkat.
 
 **Liga Nusantara** dimulai dari 1.000 poin. Antrean mencari lawan aktif dengan selisih poin terkecil. Pilih Gatotkaca, Nyai Roro Kidul, Si Kancil, atau Komo. Keduanya memakai karakter bintang satu, dadu Kayu Jati dan tanpa jimat di Pulau Nusantara. Menyerah atau melewati batas 75 detik per aksi berarti kalah. Jika terputus, kembali lewat **Ranked → Kembali ke duel** sebelum waktu habis.
@@ -54,23 +61,33 @@ Server menentukan hasil dan memperbarui kedua skor dalam satu transaksi. Dua pem
 ## Koleksi Nusantara
 
 <p align="center">
- <img width="11%" src="assets/lutung.webp" alt="Lutung Kasarung">
- <img width="11%" src="assets/jonggrang.webp" alt="Roro Jonggrang">
- <img width="11%" src="assets/cindaku.webp" alt="Cindaku">
- <img width="11%" src="assets/burung.webp" alt="Panglima Burung">
- <img width="11%" src="assets/biwar.webp" alt="Biwar">
- <img width="11%" src="assets/rangda.webp" alt="Rangda">
- <img width="11%" src="assets/keong.webp" alt="Keong Mas">
- <img width="11%" src="assets/basuki.webp" alt="Naga Basuki">
+ <img width="11%" src="assets/pahit.webp" alt="Si Pahit Lidah">
+ <img width="11%" src="assets/hijau.webp" alt="Putri Hijau">
+ <img width="11%" src="assets/kebo.webp" alt="Kebo Iwa">
+ <img width="11%" src="assets/katak.webp" alt="Bujang Katak">
+ <img width="11%" src="assets/bidara.webp" alt="Aji Bidara Putih">
+ <img width="11%" src="assets/sri.webp" alt="Dewi Sri">
+ <img width="11%" src="assets/blorong.webp" alt="Nyi Blorong">
+ <img width="11%" src="assets/antaboga.webp" alt="Antaboga">
 </p>
 
-Delapan pendatang baru membawa kemampuan khas. Roro Jonggrang memberi diskon pembangunan 25%, Cindaku meningkatkan sewa kota 25%, dan Biwar mendapat tambahan Rp200.000 saat menemukan naga. Selain karakter dan jimat, tingkat **UR** juga hadir di peta dan dadu. Pasang hingga tiga jimat per profil untuk laga santai.
+**Si Pahit Lidah, Putri Hijau, Kebo Iwa, Bujang Katak dan Aji Bidara Putih** bergabung sebagai UR. Tiga karakter EX baru adalah **Dewi Sri, Nyi Blorong dan Antaboga**. Coba Dewi Sri dengan jimat Padi Sri di Lembah Dewi Sri untuk melipatgandakan hasil tanahmu saat melewati Mulai.
 
-| Dadu UR | Kemampuan |
+Pasang hingga tiga jimat. Pilihan UR baru mencakup Gunungan Emas, Kipas Legong, Gong Agung, Topeng Hudoq dan Kompas Bahari. Koleksi EX bertambah dengan Padi Sri, Mahkota Blorong, Cakar Antaboga, Teratai Giok dan Mutiara Laut.
+
+| Dadu UR dan EX | Kemampuan |
 | --- | --- |
 | <img src="assets/macan.webp" width="66" alt="Macan"> **Macan Kerinci** | Akurasi bidikan naik 18 poin persentase. Angka kembar memberi Rp90.000. |
 | <img src="assets/komodo.webp" width="66" alt="Komodo"> **Komodo Giok** | Lemparan dengan jumlah minimal 8 memberi Rp65.000. |
 | <img src="assets/singa.webp" width="66" alt="Barong"> **Barong Surya** | Akurasi naik 12 poin persentase. Jumlah ganjil memberi Rp50.000. |
+| <img src="assets/rangkong.webp" width="66" alt="Rangkong Borneo"> **Rangkong Borneo** | Minimal 8 langkah memberi Rp65.000. |
+| <img src="assets/badak.webp" width="66" alt="Badak Jawa"> **Badak Jawa** | Jumlah genap memberi Rp60.000. |
+| <img src="assets/pesut.webp" width="66" alt="Pesut Mahakam"> **Pesut Mahakam** | Maksimal 5 langkah memberi Rp90.000. |
+| <img src="assets/orangutan.webp" width="66" alt="Orangutan Leuser"> **Orangutan Leuser** | Dadu kembar memberi Rp165.000. |
+| <img src="assets/belawa.webp" width="66" alt="Kura Belawa"> **Kura Belawa** | Jumlah ganjil memberi Rp60.000. |
+| <img src="assets/rajawali.webp" width="66" alt="Garuda Kencana · EX"> **Garuda Kencana · EX** | Minimal 8 langkah memberi Rp92.000. |
+| <img src="assets/nagaapi.webp" width="66" alt="Naga Bara · EX"> **Naga Bara · EX** | Dadu kembar memberi Rp240.000. |
+| <img src="assets/merak.webp" width="66" alt="Merak Kahyangan · EX"> **Merak Kahyangan · EX** | Jumlah 6, 7 atau 8 memberi Rp95.000. |
 
 ### Peta dan musim
 
@@ -80,11 +97,16 @@ Setiap peta memiliki efek sendiri di rute 28 petak yang sama. Peta terbuka perma
 | --- | --- | --- |
 | Pulau Nusantara · R | Peta awal | Gaji naik Rp50.000 setiap melewati Mulai. |
 | Senja Bali · SR | 3.800 koin atau 65 berlian | Pengali sewa Festival menjadi 3× hingga batas 8×. |
-| Teluk Naga · UR | Hanya di Gacha Peta | Naga muncul setiap dua ronde dengan hadiah lebih besar. |
-| Istana Keong Mas · EX | Kirab Keong Mas, bulan ganjil | Setiap pembangunan mengembalikan Rp35.000. |
-| Kayangan Basuki · EX | Gelora Basuki, bulan genap | Naga muncul setiap ronde dengan hadiah dasar Rp60.000. |
+| Teluk Naga · UR | Gacha Peta | Naga muncul setiap dua giliranmu dengan hadiah lebih besar. |
+| Danau Toba · UR | Gacha Peta | Pajak turun 40%. |
+| Teluk Padar · UR | Gacha Peta | Sewa wisata naik 50%. |
+| Rimba Kalimantan · UR | Gacha Peta | Biaya pembangunan hotel dan landmark turun 20%. |
+| Istana Keong Mas · EX | Kirab Keong Mas atau Pesona Blorong | Pembangunan mengembalikan Rp35.000. |
+| Kayangan Basuki · EX | Gelora Basuki | Naga hadir setiap giliranmu dengan hadiah dasar Rp60.000. |
+| Lembah Dewi Sri · EX | Panen Kencana | Bonus Rp30.000 per properti saat melewati Mulai. |
+| Gua Antaboga · EX | Bara Antaboga | Bonus Rp100.000 tiap lemparan kembar. |
 
-Buka **Gacha → Musiman**. Setiap hasil **EX** punya kesempatan yang sama untuk memberikan karakter, jimat, atau peta musim itu. Kirab Keong Mas membawa Keong Mas, Cangkang Surya dan Istana Keong Mas. Gelora Basuki membawa Naga Basuki, Mustika Basuki dan Kayangan Basuki.
+Buka **Gacha → Musiman**. Setiap 15 hari, tepat pukul 00.00 WIB, karakter UR unggulan dan empat hadiah EX berganti. Setiap hasil EX memiliki peluang 25% untuk masing-masing jenis hadiah, yaitu karakter, jimat, dadu, atau peta. Di koleksi, item EX yang belum tersedia menampilkan tanggal kembalinya. Siklus ini berjalan terus melewati pergantian bulan.
 
 ### Gacha dan jaminan UR
 
@@ -95,10 +117,10 @@ Karakter, dadu, jimat dan peta **UR hanya tersedia lewat gacha**. Pemain lama te
 | Jimat | 1.500 | 30 | Jimat R sampai UR |
 | Karakter | 2.400 | 48 | Karakter R sampai UR |
 | Dadu | 3.200 | 64 | Jimat R, dadu SR, SSR dan UR |
-| Peta | 4.000 | 80 | Jimat R, Senja Bali SR, karakter SSR, Teluk Naga UR |
-| Musiman | 4.800 | 96 | Karakter dan jimat R sampai UR, tiga hadiah EX musiman |
+| Peta | 4.000 | 80 | Jimat R, Senja Bali SR, karakter SSR, empat peta UR |
+| Musiman | 4.800 | 96 | Karakter dan jimat R sampai UR, empat hadiah EX musiman |
 
-Empat kategori reguler punya penghitung terpisah. **Jika 39 tarikan berturut-turut belum memberikan UR, tarikan ke-40 pasti UR.** Penghitung kembali ke nol tiap kali mendapat UR di kategori itu, tetap tersimpan saat ganti musim dan ikut sinkronisasi. Dadu UR yang belum dimiliki diprioritaskan sampai ketiganya lengkap. Paket ×5 dan ×10 menghitung tiap tarikan secara terpisah.
+Empat kategori reguler punya penghitung terpisah. **Jika 39 tarikan berturut-turut belum memberikan UR, tarikan ke-40 pasti UR.** Penghitung kembali ke nol tiap kali mendapat UR di kategori itu, tetap tersimpan saat ganti musim dan ikut sinkronisasi. Gacha Dadu dan Peta memprioritaskan UR yang belum dimiliki. Paket ×5 dan ×10 menghitung tiap tarikan secara terpisah.
 
 | Paket | R | SR | SSR | UR | EX |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -109,9 +131,21 @@ Empat kategori reguler punya penghitung terpisah. **Jika 39 tarikan berturut-tur
 | Musiman ×5 | 42% | 34% | 14% | 6% | 4% |
 | Musiman ×10 | 30% | 34% | 19% | 10% | 7% |
 
-- Peluang berlaku **per tarikan** sebelum jaminan. Paket ×5 menjamin minimal satu SR ke atas, ×10 satu SSR ke atas. Jika perlu, hasil terakhir dinaikkan. Tarikan musiman ke-30 tanpa EX dijamin EX. Penghitung diulang setelah mendapat EX atau saat musim berganti.
-- Harga paket adalah harga satu tarikan dikali jumlah tarikan. Hasil musiman selain EX terbagi rata antara karakter dan jimat. Setiap item yang memenuhi syarat dalam jenis dan tingkat yang sama berpeluang setara.
-- **Lewati** langsung membuka hasil yang sudah diundi. Duplikat meningkatkan bintang atau level hingga 3, lalu kembali sebagai 500 koin untuk karakter atau 300 untuk jimat. Duplikat peta SR memberi 750 koin, UR atau EX 2.500 koin. Duplikat dadu SR, SSR dan UR masing-masing memberi 600, 900 dan 1.800 koin.
+- Peluang berlaku **per tarikan** sebelum jaminan. Paket ×5 menjamin minimal satu SR ke atas, ×10 satu SSR ke atas. Jika perlu, hasil terakhir dinaikkan. Tarikan musiman ke-30 tanpa EX dijamin EX. Penghitung EX berlanjut saat event berganti dan kembali ke nol setelah mendapat EX dari Gacha Musiman.
+- Harga paket adalah harga satu tarikan dikali jumlah tarikan. Hasil musiman selain EX terbagi rata antara karakter dan jimat. Jika mendapat karakter UR dari Gacha Musiman, kamu pasti memperoleh tokoh unggulan.
+- **Lewati** langsung membuka hasil yang sudah diundi. Duplikat meningkatkan bintang atau level hingga 3, lalu kembali sebagai 500 koin untuk karakter atau 300 untuk jimat. Duplikat peta SR memberi 750 koin, UR atau EX 2.500 koin. Duplikat dadu SR, SSR, UR dan EX masing-masing memberi 600, 900, 1.800 dan 3.000 koin.
+
+### Pass Bulanan
+
+Laga yang selesai memberi **250 XP pemain dan 250 XP Pass** untuk pemenang. Pemain lain mendapat **100 XP pemain dan 150 XP Pass**. Laga ranked yang berakhir karena menyerah atau kehabisan waktu tidak memberi XP.
+
+Setiap 100 XP Pass menaikkan satu level. Buka **Pass Bulanan → Ambil hadiah** di lobi untuk mengumpulkan koin, berlian dan gacha bonus sekaligus.
+
+| Level | 20 | 40 | 60 | 80 | 100 |
+| --- | --- | --- | --- | --- | --- |
+| Gacha bonus | Karakter UR | Jimat UR | Dadu UR | Peta UR | EX dari event aktif |
+
+Gacha bonus langsung diundi saat klaim, tanpa memakai saldo atau mengubah penghitung gacha. Ambil hadiah sebelum tanggal 1 pukul 00.00 WIB. Level Pass dan hadiah yang belum diklaim direset, sementara XP pemain serta koleksi tetap tersimpan.
 
 ### 27 misi dan 6 peti
 
@@ -163,6 +197,7 @@ Buka [localhost:3000](http://localhost:3000). Ganti alamat dengan variabel HOST 
 | --- | --- |
 | [Data](src/data.js), [progres](src/progress.js) | Harga, peluang, koleksi, misi, periode WIB, validasi data profil |
 | [Mesin permainan](src/engine.js), [papan](src/board.js) | Logika giliran, bot, properti, sprite, dadu CSS 3D dan SVG |
+| [Papan 3D](src/table.js), [tata letak](src/table.css) | Kamera perspektif, proyeksi geometri 3D ke Canvas, lintasan pion dan area sentuh |
 | [Lobi](src/lobby.js), [liga](src/league.js) | Koleksi, pemulihan profil, antrean, timer dan papan peringkat |
 | [API ruang](api/room.js), [penyimpanan](lib/db.cjs) | Kode ruang dan otorisasi sesi, revisi atomik, lima cuplikan animasi terakhir |
 | [API liga](api/league.js), [aturan server](lib/league.cjs) | POST /api/league untuk sinkronisasi, duel dan klasemen |
@@ -176,12 +211,14 @@ Buka [localhost:3000](http://localhost:3000). Ganti alamat dengan variabel HOST 
 npm test
 CHROMIUM_PATH=/usr/bin/chromium npm run test:league
 CHROMIUM_PATH=/usr/bin/chromium npm run test:pwa
+CHROMIUM_PATH=/usr/bin/chromium npm run test:table
 CHECK_DB=1 npm run test:online
 ```
 
 - Tes unit mencakup mesin, ekonomi, pergantian bulan dan minggu, jaminan EX, serta penolakan skor ganda di PostgreSQL sementara dari PGlite.
 - Setelah build, tes liga menjalankan server terisolasi, membuat tiga sesi Chromium, memeriksa pemulihan, memilih kartu dan mengakhiri duel. Tes ini tidak mengisi papan peringkat produksi.
 - Biarkan server menyala untuk tes PWA dan online. Sesuaikan lokasi Chromium dan arahkan <code>GAME_URL</code> ke server yang diuji. Tes PWA memeriksa kelayakan pemasangan, musik, animasi dan kartu saat luring.
+- Tes papan menjalankan satu laga lokal, memutar kamera di empat ukuran layar dan menguji gacha Pass serta 16 dadu.
 - Tes online memerlukan Postgres. Tes membuat ruang sementara lalu menutupnya, menguji aksi ganda dan membaca peringkat publik. <code>SECOND_URL</code> menguji proses kedua pada basis data yang sama. <code>CHECK_DB=1</code> mengaktifkan verifikasi SQL langsung.
 
 ## Musik dan ilustrasi
@@ -201,4 +238,4 @@ Musik mulai setelah interaksi pertama. Saat efek terdengar, musik otomatis meren
 
 Kedua komposisi menggunakan [instrumen sintetis bersama](music/orkes.py). MP3 sudah tersedia di repo. Untuk merender ulang, pasang NumPy, SciPy dan FFmpeg, lalu jalankan <code>python3 music/layar.py</code> dan <code>python3 music/jejak.py</code>.
 
-Diadaptasi dari HTML Juragan Nusantara 3D — Edisi Pusaka yang diberikan pemilik proyek. Papan menggunakan ilustrasi berlapis, sprite, proyeksi perspektif dan animasi CSS. Ilustrasi baru dibuat dengan bantuan AI berdasarkan arahan visual dan referensi yang disertakan. Karakter merupakan interpretasi fantasi untuk permainan. Komo adalah maskot komodo orisinal. Font Nunito dan Lilita One disertakan dengan lisensi SIL Open Font License di `assets/fonts/`.
+Diadaptasi dari HTML Juragan Nusantara 3D — Edisi Pusaka yang diberikan pemilik proyek. Jalur, bingkai kayu dan bangunan diproyeksikan dari koordinat 3D. Lanskap di tengah dan karakter memakai ilustrasi berlapis serta sprite. Ilustrasi baru dibuat dengan bantuan AI berdasarkan arahan visual dan referensi yang disertakan. Karakter merupakan interpretasi fantasi untuk permainan. Komo adalah maskot komodo orisinal. Font Nunito dan Lilita One disertakan dengan lisensi SIL Open Font License di `assets/fonts/`.

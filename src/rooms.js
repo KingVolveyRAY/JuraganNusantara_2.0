@@ -53,9 +53,7 @@ const rooms = (() => {
         'Ruang online',
         '<p>' +
           mapInfo().name +
-          ' · ' +
-          P.limit +
-          ' ronde</p>' +
+          '</p>' +
           btn('room:create', 'Buat ruang', 'gold full') +
           '<div class="setting"><label for="joinCode">Kode dari teman</label><input type="text" style="width:48%;text-transform:uppercase" id="joinCode" class="text" maxlength="6" placeholder="ABC123" autocomplete="off"></div>' +
           btn('room:join', 'Gabung ruang', 'full'),
@@ -76,9 +74,7 @@ const rooms = (() => {
         data.code +
         '</h2><p>' +
         mapInfo(data.map).name +
-        ' · ' +
-        data.limit +
-        ' ronde</p></div>' +
+        '</p></div>' +
         data.members
           .map(
             (m, i) =>
@@ -168,7 +164,7 @@ const rooms = (() => {
     if (key === 'start') return request('start');
     const code = $('#joinCode')?.value.trim().toUpperCase();
     if (key === 'join' && !/^[A-Z0-9]{6}$/.test(code)) return toast('Masukkan 6 karakter kode ruang.');
-    return request(key, { player: human(), map: P.activeTheme, limit: P.limit, code });
+    return request(key, { player: human(), map: P.activeTheme, code });
   }
   function disconnect() {
     if (room)

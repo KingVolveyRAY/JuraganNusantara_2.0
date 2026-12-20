@@ -82,6 +82,44 @@ const Progress = ((D) => {
     p.gems += item.reward[1];
     return item.reward;
   }
+  const passKinds = ['chars', 'pendants', 'dice', 'maps', 'season'];
+  function passStatus(p, now) {
+    const { id, end } = period('month', now);
+    const current = p.pass?.id === id ? p.pass : {};
+    const xp = safeN(current.xp, 10000),
+      level = Math.floor(xp / 100);
+    const claimed = safeN(current.claimed, level);
+    return { id, end, xp, level, claimed, ready: level > claimed };
+  }
+  function earnMatch(p, won, now) {
+    const playerXP = won ? 250 : 100,
+      passXP = won ? 250 : 150;
+    const { id, xp, claimed } = passStatus(p, now);
+    p.pass = { id, claimed, xp: Math.min(10000, xp + passXP) };
+    p.xp += playerXP;
+    return { playerXP, passXP: p.pass.xp - xp };
+  }
+  function passPrize(level) {
+    const tier = Math.ceil(level / 20);
+    if (level % 20 === 0) return { kind: passKinds[tier - 1] };
+    if (level % 5 === 0) return { coins: 125 * tier, gems: 4 + tier };
+    return level % 3 === 0 ? { gems: 2 + tier } : { coins: 50 + tier * 40 };
+  }
+  function claimPass(p, now = Date.now(), rng = Math.random) {
+    const { id, xp, claimed, ready, level } = passStatus(p, now);
+    if (!ready) return;
+    const rewards = { coins: 0, gems: 0, draws: [] };
+    for (let i = claimed + 1; i <= level; i++) {
+      const prize = passPrize(i);
+      if (prize.kind) rewards.draws.push(D.passDraw(p, prize.kind, rng, now));
+      rewards.coins += prize.coins || 0;
+      rewards.gems += prize.gems || 0;
+    }
+    p.pass = { id, xp, claimed: level };
+    p.coins += rewards.coins;
+    p.gems += rewards.gems;
+    return rewards;
+  }
   // Semua pembelian langsung melewati aturan yang sama, termasuk saat memulihkan profil lama.
   function buy(p, type, id, cur) {
     if (!['coins', 'gems'].includes(cur) || !['chars', 'dice', 'maps'].includes(type)) return false;
@@ -147,6 +185,10 @@ const Progress = ((D) => {
         .filter((k) => k !== 'season')
         .map((k) => [k, safeN(p.urPity?.[k], D.urLimit - 1)]),
     );
+    if (typeof p.pass?.id === 'string') {
+      const xp = safeN(p.pass.xp, 10000);
+      out.pass = { id: p.pass.id.slice(0, 10), xp, claimed: safeN(p.pass.claimed, Math.floor(xp / 100)) };
+    }
     out.quests = {};
     for (const key of periods) {
       const q = p.quests?.[key];
@@ -163,6 +205,21 @@ const Progress = ((D) => {
     }
     return out;
   }
-  return { periods, titles, period, add, status, claim, buy, buyMap, clean };
+  return {
+    passStatus,
+    passPrize,
+    passKinds,
+    claimPass,
+    earnMatch,
+    periods,
+    titles,
+    period,
+    add,
+    status,
+    claim,
+    buy,
+    buyMap,
+    clean,
+  };
 })(typeof module !== 'undefined' ? require('./data.js') : Data);
 if (typeof module !== 'undefined') module.exports = Progress;

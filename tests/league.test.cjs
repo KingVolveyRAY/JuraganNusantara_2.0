@@ -16,9 +16,16 @@ test('Profil tersinkron, revisi terlindungi, ranked sah dan poin hanya dicatat s
       ),
     );
     const [a, b, c] = users.map((u) => u.key);
-    const profile = { ...users[0].profile, coins: 1620, rating: 99999, ownedMaps: { istana: 1 } };
+    const profile = {
+      ...users[0].profile,
+      coins: 1620,
+      rating: 99999,
+      ownedMaps: { istana: 1 },
+      pass: { id: '2027-01-01', xp: 2360, claimed: 20 },
+    };
     const update = await request('save', a, { revision: 1, profile });
     assert.equal(update.rating, 1000);
+    assert.deepEqual((await request('load', a)).profile.pass, profile.pass);
     assert.equal((await request('load', a)).profile.coins, 1620);
     assert.equal((await request('load', a)).profile.ownedMaps.istana, 1);
     assert.equal((await request('save', a, { revision: 1, profile })).conflict, true);

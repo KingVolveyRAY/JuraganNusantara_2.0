@@ -10,7 +10,10 @@ const fmt = (n) => n.toLocaleString('id-ID');
 const rp = Engine.rp;
 const short = (n) =>
   n >= 1e6 ? String(+(n / 1e6).toFixed(2)).replace('.', ',') + ' jt' : Math.round(n / 1000) + ' rb';
-const art = (name) => window.PACK?.[name] || new URL('assets/' + name + '.webp', document.baseURI).href;
+const art = (name) => {
+  if (/^jump_(pahit|hijau|kebo|katak|bidara|sri|blorong|antaboga)$/.test(name)) name = name.slice(5);
+  return window.PACK?.[name] || new URL('assets/' + name + '.webp', document.baseURI).href;
+};
 const img = (name, cls = '', alt = '') =>
   '<img draggable="false" class="' + cls + '" alt="' + esc(alt) + '" src="' + art(name) + '">';
 const need = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -39,7 +42,6 @@ const icons = {
   play: '<path d="M6 3.8v16.4q0 2 2 1l13-8q1.8-1.2 0-2.4l-13-8q-2-1-2 1Z" fill="currentColor" stroke="none"/>',
   pause: '<path stroke-width="5" d="M7 5v14M17 5v14"/>',
   star: '<path d="m12 1 3.3 6.9L23 9l-5.6 5.4 1.4 7.6-6.8-3.6L5.2 22l1.4-7.6L1 9l7.7-1.1Z" stroke="none" fill="currentColor"/>',
-  journal: '<path d="M9 5h11M9 12h11M9 19h11M4 5h.1M4 12h.1M4 19h.1"/>',
   camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
   expand: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/>',
 };
@@ -134,7 +136,6 @@ const defaultState = {
   ownedMaps: { pagi: 1 },
   activeTheme: 'pagi',
   count: 3,
-  limit: 12,
   mode: 'solo',
   ownedChars: { gatotkaca: 1, kancil: 1, nyai: 1, komo: 1 },
   ownedDice: ['jati', 'mendung'],
@@ -281,7 +282,7 @@ function dieFaces(id, value = 1) {
   );
 }
 const diePreview = (id) =>
-  Data.die[id].rar === 'UR'
+  ['UR', 'EX'].includes(Data.die[id].rar)
     ? img(id, 'animalDie', Data.die[id].name)
     : '<div class="diepic">' + dieFaces(id) + '</div>';
 let loadToken = 0;

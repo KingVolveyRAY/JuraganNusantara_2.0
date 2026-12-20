@@ -11,7 +11,7 @@ const players = [
   { name: 'Citra', hero: 'kancil', dice: 'mendung' },
 ];
 const make = () => {
-  const g = new Game(players, 'pagi', 5, random(42));
+  const g = new Game(players, 'pagi', random(42));
   g.deck = [1, 2];
   g.act('card', 0);
   g.act('card', 1);
@@ -55,7 +55,7 @@ test('Ganjil, genap, dan semua rentang bidikan memiliki hasil legal', () => {
 });
 test('Kompas dan naga memberi efek yang benar dan hanya satu kali', () => {
   const g = make();
-  g.round = 3;
+  g.p.turns = 3;
   assert.ok(g.act('dragon'));
   assert.equal(g.act('dragon'), null);
   assert.equal(g.p.cash, D.cash + 75000);
@@ -126,7 +126,7 @@ test('Server menyembunyikan nomor kartu dan menolak langkah di luar giliran', ()
   handle({ ...r, action: 'leave' });
   handle({ ...q, action: 'leave' });
 });
-test('300 laga lengkap, 27 karakter, 5 peta dan 2–4 pemain', () => {
+test('300 laga lengkap, 35 karakter, 10 peta dan 2–4 pemain', () => {
   const rng = random(756);
   for (let n = 0; n < 300; n++) {
     const seats = D.shuffle(D.characters, rng)
@@ -143,7 +143,7 @@ test('300 laga lengkap, 27 karakter, 5 peta dan 2–4 pemain', () => {
             .map((x) => [x.id, 1 + (n % 3)]),
         ),
       }));
-    const g = new Game(seats, D.maps[n % D.maps.length].id, 25, rng);
+    const g = new Game(seats, D.maps[n % D.maps.length].id, rng);
     while (g.phase !== 'end') {
       const a = g.auto();
       assert.ok(g.act(...a));
@@ -187,11 +187,19 @@ test('Token lama tak dapat mengambil alih kursi setelah pemilik keluar', () => {
   handle({ ...b, action: 'leave' });
 });
 
-test('Dadu UR memberi bonus sesuai hasil yang dikirim ke animasi', () => {
+test('Dadu UR dan EX memberi bonus sesuai hasil yang dikirim ke animasi', () => {
   for (const [skin, sum, bonus] of [
     ['macan', 2, 90000],
     ['komodo', 8, 65000],
     ['singa', 5, 50000],
+    ['rangkong', 9, 65000],
+    ['badak', 6, 60000],
+    ['pesut', 4, 90000],
+    ['orangutan', 12, 165000],
+    ['belawa', 5, 60000],
+    ['rajawali', 10, 92000],
+    ['nagaapi', 2, 240000],
+    ['merak', 7, 95000],
   ]) {
     const g = make();
     g.p.dice = skin;
@@ -218,7 +226,7 @@ test('Keong Mas, Cangkang Surya dan Istana Keong Mas memberi tiga bonus pembangu
     [80000, 35000, 60000],
   );
 });
-test('Kayangan Basuki hadir setiap ronde, Mustika dan Naga Basuki memberi bonus langkah', () => {
+test('Kayangan Basuki hadir setiap giliran, Mustika dan Naga Basuki memberi bonus langkah', () => {
   const g = make();
   g.map = 'kayangan';
   g.p.hero = 'basuki';
@@ -230,4 +238,94 @@ test('Kayangan Basuki hadir setiap ronde, Mustika dan Naga Basuki memberi bonus 
   const events = g.act('roll', { zone: -1, oe: null });
   assert.ok(events.some((e) => e.n === 48000));
   assert.ok(events.some((e) => e.n === 72000));
+});
+test('Tidak ada batas giliran, simpanan lama dilanjutkan dan bangkrut pertama mengakhiri 4 pemain', () => {
+  const base = make();
+  const g = Game.restore({ ...base.state(), round: 25, limit: 25, log: [] });
+  for (let i = 0; i < 150; i++) g.finish();
+  assert.equal(g.phase, 'roll');
+  assert(!('limit' in g.state()));
+  assert(!('log' in g.state()));
+  assert.equal(g.tiles[17].type, 'market');
+  const four = new Game([...players, ...players]);
+  four.order = [0, 1, 2, 3];
+  four.phase = 'roll';
+  four.players[3].cash = 30000000;
+  four.p.cash = 0;
+  four.charge(10000, 2);
+  assert.deepEqual(four.result.ranking, [2, 3, 1, 0]);
+  const tax = new Game([...players, ...players]);
+  tax.order = [0, 1, 2, 3];
+  tax.p.cash = 0;
+  tax.players[3].cash = 4000000;
+  tax.tax(250000);
+  assert.equal(tax.result.ranking[0], 3);
+});
+test('Dua kelompok kota berbeda, tiga wisata dan satu sisi adalah tiga kemenangan terpisah', () => {
+  for (const [ids, reason] of [
+    [[1, 2, 9, 11], /warna/],
+    [[5, 16, 23], /wisata/],
+    [[8, 9, 11, 12, 13], /sisi/],
+  ]) {
+    const g = make();
+    for (const i of ids) g.tiles[i].owner = 0;
+    assert.equal(g.victory(), true);
+    assert.match(g.result.reason, reason);
+  }
+});
+test('Pasar Rempah menerima satu pilihan yang sah dan membayar kapal tepat sekali', () => {
+  for (const choice of [0, 1, 2]) {
+    const g = make();
+    g.p.pos = 17;
+    g.landed();
+    assert.equal(g.phase, 'market');
+    assert.equal(g.act('market', -1), null);
+    assert.ok(g.act('market', choice));
+    assert.equal(g.act('market', choice), null);
+    g.finish();
+    assert.equal(g.p.cash, D.cash + (choice === 0 ? 120000 : 0));
+    assert.equal(g.p.shield, choice === 2);
+    for (let i = 0; i < 2; i++) g.move(0, true, true);
+    assert.equal(g.p.cash, D.cash + 700000 + [120000, 300000, 0][choice]);
+  }
+});
+test('Seluruh 21 Takdir bisa dimainkan, termasuk gerak berantai dan interaksi Pasar', () => {
+  assert.equal(new Set(D.cards.map((c) => c.id)).size, 21);
+  for (const { id } of D.cards) {
+    const g = make();
+    g.p.pos = 10;
+    g.phase = 'fate';
+    g.fate = id;
+    const events = g.act('fate');
+    assert.ok(
+      events.some((e) => e.type === 'notice'),
+      id,
+    );
+    assert.notEqual(g.phase, 'fate', id);
+    assert.ok(g.auto(), id);
+    assert.ok(g.players.every((p) => Number.isFinite(p.cash)));
+    if (id === 'pasar') assert.equal(g.phase, 'market');
+    if (id === 'sail') assert.equal(g.p.pos, 13);
+    if (id === 'storm') assert.equal(g.p.pos, 8);
+  }
+});
+test('Semua jagoan punya jurus, peta dan jimat baru memengaruhi transaksi', () => {
+  for (const h of D.characters) assert.ok(skill(h.id).desc);
+  const g = make();
+  g.p.hero = 'sri';
+  g.map = 'sawah';
+  g.p.items = { padi: 1, gunungan: 1 };
+  g.tiles[4].owner = 0;
+  g.move(0, true, true);
+  assert.equal(g.p.cash, D.cash + 300000 + 45000 + 30000 + 28000 + 80000);
+  g.map = 'padar';
+  g.tiles[5].owner = 1;
+  assert.equal(g.rent(g.tiles[5]), 225000);
+  g.players[1].items.mahkota = 1;
+  assert.equal(g.rent(g.tiles[5]), 266000);
+  g.map = 'toba';
+  g.p.items = { hudoq: 2 };
+  const start = g.p.cash;
+  g.tax(100000);
+  assert.equal(g.players[0].cash, start - 24000);
 });
