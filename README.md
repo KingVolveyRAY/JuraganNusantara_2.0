@@ -193,6 +193,10 @@ Buka [localhost:3000](http://localhost:3000). Ganti alamat dengan variabel HOST 
 3. Simpan URL koneksi pooled role aplikasi sebagai <code>DATABASE_URL</code> di <code>.env.local</code> dan rahasia Production di Vercel. Jangan masukkan kredensial ke Git atau kode browser. Jika port Postgres terblokir di lingkungan pengembangan, gunakan <code>JURAGAN_DB_TRANSPORT=https</code> untuk driver HTTP Neon.
 4. Hubungkan repositori ke Vercel. [vercel.json](vercel.json) mengarahkan hasil build ke direktori publik dan fungsi Node.js ke Singapura. Fungsi menggunakan pool pg dengan attachDatabasePool. Setelah memperbarui variabel, deploy ulang dan cek [status penyimpanan](https://juragan-nusantara-2-0.vercel.app/api/health).
 
+**Panel Admin untuk pengujian** tersedia di **Profil → Panel Admin** saat online. Untuk mengaktifkannya, simpan UUID internal satu profil dari kolom `juragan_players_v1.id` sebagai rahasia server `JURAGAN_TEST_ADMIN_ID` di Vercel dan deploy ulang. Jaga kerahasiaan kode masuk JN dan jangan gunakan kode itu sebagai nilai variabel. Hapus variabel dan deploy ulang untuk mencabut akses.
+
+Panel menambahkan koin, berlian dan XP, membuka seluruh koleksi termasuk EX di luar event, memaksimalkan karakter dan jimat, serta menaikkan Pass Bulanan ke level 100. Setiap perubahan tersimpan pada profil yang terhubung. Panel tidak bisa mengubah profil lain atau skor Ranked.
+
 | Komponen | Tanggung jawab |
 | --- | --- |
 | [Data](src/data.js), [progres](src/progress.js) | Harga, peluang, koleksi, misi, periode WIB, validasi data profil |

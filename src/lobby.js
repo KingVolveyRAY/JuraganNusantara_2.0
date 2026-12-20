@@ -149,7 +149,8 @@ function profile() {
         'sync:open',
         League.linked() ? 'Sinkronisasi · Terhubung' : 'Sinkronisasi progres',
         'full syncButton',
-      ),
+      ) +
+      League.adminEntry(),
     'compact',
   );
   $('#nickname').onsubmit = (e) => {

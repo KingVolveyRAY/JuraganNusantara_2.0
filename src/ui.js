@@ -177,6 +177,11 @@ function soundPrefs() {
   sound.settings(P);
   if ($('#muteBtn')) $('#muteBtn').innerHTML = icon(P.quiet ? 'mute' : 'sound');
 }
+function walletAmount(n) {
+  if (n < 1000000) return fmt(n);
+  if (n >= 1000000000) return '1 M';
+  return fmt(Math.floor(n / 100000) / 10) + ' jt';
+}
 function wallet(plus = false) {
   return (
     '<div class="wallet">' +
@@ -184,9 +189,9 @@ function wallet(plus = false) {
       .map((c) =>
         action(
           'earn',
-          img(c) + '<span>' + fmt(P[c]) + '</span>' + (plus ? '<b>' + icon('plus') + '</b>' : ''),
+          img(c) + '<span>' + walletAmount(P[c]) + '</span>' + (plus ? '<b>' + icon('plus') + '</b>' : ''),
           'balance',
-          'Dapatkan ' + (c === 'coins' ? 'koin' : 'berlian'),
+          'Dapatkan ' + (c === 'coins' ? 'koin' : 'berlian') + ' · Saldo ' + fmt(P[c]),
         ),
       )
       .join('') +

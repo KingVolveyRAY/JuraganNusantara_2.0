@@ -25,6 +25,16 @@ const League = (() => {
     matched,
     turnTimer,
     inFlight = false;
+  // Izin hanya berlaku di sesi yang telah diperiksa server.
+  let canTest = false;
+  const adminLink = () =>
+    canTest ? btn('league:admin', img('mahkota') + ' Panel Admin', 'full adminLink') : '';
+  const adminEntry = () => (available && account ? '<div id="adminEntry">' + adminLink() + '</div>' : '');
+  function permissions(row) {
+    canTest = row.canTest === true;
+    const slot = $('#adminEntry');
+    if (slot) slot.innerHTML = adminLink();
+  }
   const store = () => Storage.write(slot, account);
   const packed = () => JSON.stringify(Progress.clean(P));
   let saved = packed();
@@ -40,6 +50,7 @@ const League = (() => {
     if (!resp.headers.get('content-type')?.includes('json')) throw Error('Layanan liga belum tersedia.');
     const row = await resp.json();
     if (!resp.ok || row.error) throw Error(row.error || 'Koneksi liga gagal.');
+    if (key && key === account?.key && typeof row.canTest === 'boolean') permissions(row);
     return row;
   }
   function error(e) {
@@ -86,7 +97,9 @@ const League = (() => {
   }
   function adopt(row, key) {
     const restore = account?.key !== key;
+    if (!row.profile.pass) delete P.pass;
     Object.assign(P, Progress.clean(row.profile));
+    permissions(row);
     if (restore) {
       P.resume = null;
       P.lastPull = null;
@@ -103,7 +116,7 @@ const League = (() => {
   async function reconcile() {
     if (!account || !available || !navigator.onLine) return;
     await push();
-    if (game || !panel.hidden) return;
+    if (game || (!panel.hidden && !['profile', 'sync'].includes(panel.dataset.page))) return;
     if (account.dirty || conflict) return;
     const local = account,
       row = await api('load');
@@ -144,6 +157,7 @@ const League = (() => {
       available
         ? info +
             existing +
+            adminEntry() +
             btn('sync:input', 'Hubungkan kode lain', 'full') +
             '<p class="hint">Simpan kode secara pribadi. Siapa pun yang memegangnya bisa membuka profilmu.</p>'
         : offline,
@@ -198,6 +212,7 @@ const League = (() => {
       const row = await api('register', { profile: JSON.parse(sending) });
       if (account) return;
       account = { key: row.key, revision: row.revision, dirty: false };
+      permissions(row);
       saved = sending;
       store();
       dirty();
@@ -483,11 +498,49 @@ const League = (() => {
       }
     }
   }
+  async function adminAction(a) {
+    if (game || !account || !canTest || !available) return;
+    if (!navigator.onLine) return toast('Hubungkan internet untuk memakai Panel Admin.');
+    if (a === 'admin') return AdminPanel.render();
+    const tools = $('#testTools');
+    if (!tools || tools.disabled) return;
+    const request = AdminPanel.request(a.slice('admin-'.length));
+    if (!request) return;
+    const current = account;
+    tools.disabled = true;
+    try {
+      await push();
+      if (account !== current || !tools.isConnected || (current.dirty && !conflict)) return;
+      const before = packed(),
+        revision = current.revision;
+      const row = conflict ? { conflict: true } : await api('admin', { revision, ...request });
+      if (account !== current) return;
+      if (row.conflict || current.revision !== revision || before !== packed() || game) {
+        conflict = true;
+        if (tools.isConnected) {
+          const latest = await api('load');
+          if (account === current && tools.isConnected) preview(latest, current.key);
+        } else toast('Buka Sinkronisasi untuk memeriksa perubahan profil.');
+        return;
+      }
+      adopt(row, current.key);
+      if (tools.isConnected) {
+        const top = $('.panelBody', panel).scrollTop;
+        AdminPanel.render();
+        $('.panelBody', panel).scrollTop = top;
+      }
+      sound.coin();
+      toast(AdminPanel.message(request));
+    } finally {
+      tools.disabled = false;
+    }
+  }
   let acting = false;
   async function dispatch(a) {
     if (acting) return;
     acting = true;
     try {
+      if (a === 'admin' || a.startsWith('admin-')) return await adminAction(a);
       if (a === 'hub') return await hub();
       if (a === 'board') return await boardTable();
       if (a === 'queue') return await search();
@@ -526,5 +579,6 @@ const League = (() => {
     cancel,
     stop,
     linked: () => !!account,
+    adminEntry,
   };
 })();

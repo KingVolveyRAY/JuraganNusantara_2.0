@@ -13,6 +13,8 @@ const button = (page, action) => page.locator('[data-do="' + action + '"]:visibl
 const tap = (page, action) => button(page, action).click();
 
 async function test() {
+  const oldAdmin = process.env.JURAGAN_TEST_ADMIN_ID;
+  delete process.env.JURAGAN_TEST_ADMIN_ID;
   const db = new PGlite();
   const sql = async (q, params) => (await db.query(q, params)).rows;
   const route = handler(false, (body) => league(body, sql));
@@ -96,7 +98,68 @@ async function test() {
     assert.equal(await backup.evaluate(() => P.coins), await a.evaluate(() => P.coins));
     assert.deepEqual(errors, []);
     console.log('PASS profil · konflik terdeteksi dan diselesaikan tanpa menimpa otomatis');
+    // Gunakan hanya ID akun sementara dari basis data uji.
+    const [owner] = await sql(
+      "SELECT id FROM public.juragan_players_v1 WHERE profile->>'playerName'='Tirta'",
+    );
+    process.env.JURAGAN_TEST_ADMIN_ID = owner.id;
+    await both(async (p) => {
+      await p.reload();
+      await p.waitForFunction(() => loading.hidden);
+      await tap(p, 'profile');
+    });
+    await button(b, 'league:admin').waitFor();
+    assert.equal(await a.locator('[data-do="league:admin"]').count(), 0);
+    await tap(b, 'league:admin');
+    const start = await b.evaluate(() => [P.coins, P.gems, P.xp]);
+    assert.equal(await b.locator('#testTools').count(), 1);
+    await tap(b, 'league:admin-unlock');
+    await b.waitForFunction(
+      () =>
+        P.ownedMaps.kawah === 1 &&
+        P.ownedChars.sri === 1 &&
+        P.ownedDice.includes('nagaapi') &&
+        P.pendants.teratai === 1,
+    );
+    await tap(b, 'league:admin-max');
+    await b.waitForFunction(() => P.ownedChars.sri === 3 && P.pendants.teratai === 3);
+    const amounts = [100000, 750, 3500];
+    for (const [i, k] of ['coins', 'gems', 'xp'].entries()) {
+      await b.fill('#grant-' + k, String(amounts[i]));
+      await tap(b, 'league:admin-' + k);
+      await b.waitForFunction(([k, n]) => P[k] === n, [k, start[i] + amounts[i]]);
+    }
+    await tap(b, 'league:admin-pass');
+    await b.waitForFunction(() => Progress.passStatus(P).level === 100);
+    await b.reload();
+    await b.waitForFunction(() => loading.hidden);
+    assert.deepEqual(
+      await b.evaluate(() => [P.coins, P.gems, P.xp]),
+      start.map((v, i) => v + amounts[i]),
+    );
+    assert.equal(await b.evaluate(() => Object.hasOwn(Storage.read(saveKey), 'canTest')), false);
+    await tap(backup, 'sync:input');
+    await backup.fill('#syncInput', await b.evaluate(() => Storage.read('juragan-profile-v1').key));
+    await tap(backup, 'sync:check');
+    await tap(backup, 'sync:receive');
+    await tap(backup, 'league:admin');
+    assert.equal(await backup.evaluate(() => P.ownedChars.sri), 3);
+    assert.equal(await backup.evaluate(() => P.gems), start[1] + 750);
+    await tap(backup, 'close');
+    await tap(backup, 'profile');
+    await tap(backup, 'sync:open');
+    await tap(backup, 'sync:input');
+    await backup.fill('#syncInput', await a.evaluate(() => Storage.read('juragan-profile-v1').key));
+    await tap(backup, 'sync:check');
+    await tap(backup, 'sync:receive');
+    await button(backup, 'sync:now').waitFor();
+    assert.equal(await backup.locator('[data-do="league:admin"]').count(), 0);
+    assert.equal(await backup.evaluate(() => Progress.passStatus(P).level), 0);
+    assert.deepEqual(errors, []);
+    console.log('PASS Panel Admin · ponsel, koleksi dan EX, saldo, XP, Pass, pemulihan dan pergantian akun');
   } finally {
+    if (oldAdmin === undefined) delete process.env.JURAGAN_TEST_ADMIN_ID;
+    else process.env.JURAGAN_TEST_ADMIN_ID = oldAdmin;
     await browser?.close();
     server.close();
     await db.close();

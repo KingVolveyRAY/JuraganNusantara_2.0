@@ -142,7 +142,8 @@ const Progress = ((D) => {
   function buyMap(p, id, cur) {
     return buy(p, 'maps', id, cur);
   }
-  const safeN = (v, max = 1e9) => (Number.isSafeInteger(v) && v >= 0 ? Math.min(v, max) : 0);
+  const balanceLimit = 1e9;
+  const safeN = (v, max = balanceLimit) => (Number.isSafeInteger(v) && v >= 0 ? Math.min(v, max) : 0);
   const list = (v, options) => (Array.isArray(v) ? [...new Set(v.filter((i) => options.includes(i)))] : []);
   const levels = (obj, items, max = 3) =>
     Object.fromEntries(items.filter((o) => safeN(obj?.[o.id])).map((o) => [o.id, safeN(obj[o.id], max)]));
@@ -206,6 +207,7 @@ const Progress = ((D) => {
     return out;
   }
   return {
+    balanceLimit,
     passStatus,
     passPrize,
     passKinds,

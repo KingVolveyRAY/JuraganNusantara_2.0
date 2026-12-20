@@ -667,3 +667,127 @@ progress::-webkit-progress-value {
     left: 22.5%;
   }
 }
+
+/* Pengujian akun sendiri */
+.adminLink {
+  margin-top: 0.65em;
+  background: linear-gradient(#6c3f9d, #392764);
+  border-color: #ffce6c;
+  color: #ffe7a2;
+}
+.panel.testPanel {
+  width: min(94vw, 520px);
+}
+.testPanel .panelBody {
+  padding: 1em 1.22em 1.15em;
+}
+#testTools {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+#testTools:disabled {
+  opacity: 0.73;
+  cursor: progress;
+}
+.testOwner,
+.grantRow label,
+.testPass {
+  display: flex;
+  align-items: center;
+  gap: 0.66em;
+}
+.testOwner img {
+  height: 3em;
+  width: 3.6em;
+  filter: drop-shadow(0 3px 3px #011a30);
+}
+.testOwner span {
+  font-size: 0.92em;
+  color: var(--dim);
+}
+.testOwner strong,
+.grantRow strong,
+.testPass strong {
+  display: block;
+  color: var(--gold);
+  font-size: 1.17em;
+  font-weight: 1000;
+}
+.grantList {
+  display: grid;
+  gap: 0.6em;
+  margin: 1em 0;
+}
+.grantRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30%) auto;
+  align-items: center;
+  gap: 0.66em;
+}
+.grantRow label {
+  font-size: 0.92em;
+  color: var(--dim);
+  line-height: 1.22;
+}
+.grantRow img,
+.testPass img {
+  width: 2.2em;
+  height: 2.2em;
+}
+.grantRow input.text {
+  min-width: 0;
+  margin: 0;
+  padding: 0.55em 0.5em;
+}
+.testSet,
+.testPass {
+  padding: 0.85em;
+  border-radius: 1em;
+  border: 1px solid #83e7ec40;
+  background: #041c3099;
+}
+.testSet .stats {
+  margin: 0 0 0.8em;
+  padding: 0;
+  gap: 0.32em;
+}
+.testSet .stats b {
+  font-size: 1.22em;
+  color: #96f9e7;
+}
+.testSet p {
+  text-align: center;
+  font-size: 0.86em;
+  margin: 0.83em 0 0.63em;
+}
+.testPass {
+  margin-top: 0.8em;
+}
+.testPass .btn {
+  margin-left: auto;
+}
+@media (max-width: 440px) {
+  .testPanel .panelBody {
+    padding: 0.8em;
+  }
+  .grantRow {
+    gap: 0.42em;
+  }
+  .grantRow label {
+    gap: 0.35em;
+  }
+  .grantRow img {
+    width: 1.65em;
+  }
+  .testPanel .btn {
+    padding: 0.48em 0.7em;
+  }
+  .testSet .btn {
+    white-space: normal;
+  }
+  .testSet {
+    padding: 0.7em;
+  }
+}
