@@ -8,7 +8,7 @@ for (const folder of ['src', 'assets', 'icons']) {
   for (const name of fs.readdirSync(folder, { recursive: true })) {
     const file = folder + '/' + name.replaceAll('\\', '/');
     if (
-      /^(?:assets\/(?:layar|jejak|voices\/[a-z]+)\.mp3|src\/[a-z-]+\.(?:js|css)|icons\/[a-z0-9-]+\.png|assets\/[a-z_]+\.webp|assets\/fonts\/[a-zA-Z-]+\.(?:txt|woff2))$/.test(
+      /^(?:assets\/(?:layar|jejak)\.mp3|src\/[a-z-]+\.(?:js|css)|icons\/[a-z0-9-]+\.png|assets\/[a-z_]+\.webp|assets\/fonts\/[a-zA-Z-]+\.(?:txt|woff2))$/.test(
         file,
       )
     )

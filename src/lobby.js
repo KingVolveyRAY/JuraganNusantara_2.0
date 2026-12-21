@@ -111,7 +111,6 @@ function renderHome() {
 function cycleHero(dir) {
   const ids = Data.characters.map((x) => x.id).filter((id) => P.ownedChars[id]);
   P.selectedChar = ids[(ids.indexOf(P.selectedChar) + dir + ids.length) % ids.length];
-  sound.speak(P.selectedChar);
   save();
   $('.hero', home).innerHTML = chosen();
   $('.profile .avatar', home).outerHTML = avatar(P.selectedChar);
@@ -619,7 +618,6 @@ function collection(type, focus) {
         ? '<small>' +
           o.region +
           '</small>' +
-          btn('speak:' + o.id, 'Dengar suara', 'small previewVoice') +
           (level ? stars(level) : '') +
           '<p><b>' +
           o.skill +

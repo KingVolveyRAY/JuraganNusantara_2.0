@@ -94,10 +94,7 @@ function handle(code) {
     case 'dice':
     case 'pendants':
       return collection(a);
-    case 'speak':
-      return sound.speak(b);
     case 'select':
-      if (selectedShop === 'chars') sound.speak(b);
       return collection(selectedShop, b);
     case 'buy':
       return purchase(b);

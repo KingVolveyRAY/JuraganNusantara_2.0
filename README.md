@@ -74,7 +74,7 @@ Suara menggunakan WebRTC. Koneksi langsung dapat memperlihatkan alamat IP ke pes
 
 Server menentukan hasil dan memperbarui kedua skor dalam satu transaksi. Dua pemain dengan poin sama mempertaruhkan 16 poin. Buka **Peringkat** untuk melihat 50 besar dan posisimu setelah laga selesai. Urutan ditentukan oleh poin, kemenangan, lalu ID stabil. Nama, jagoan, poin, kemenangan dan jumlah laga tampil di papan publik.
 
-## Saga, suara dan kode hadiah
+## Saga dan kode hadiah
 
 <p align="center">
  <img width="12%" src="assets/zeus.webp" alt="Zeus">
@@ -109,12 +109,12 @@ Server menentukan hasil dan memperbarui kedua skor dalam satu transaksi. Dua pem
 | ×10 | 50% | 25% | 22% | 3% |
 
 - **Dewa** terdiri dari Athena, Hades, Poseidon dan Zeus. Zeus paling langka. Petir Penguasa memberi Rp15.000 per langkah dadu, tambahan Rp180.000 saat kembar, dan bonus sewa 25%.
-- **Tokoh** berisi tujuh karikatur manusia bergaya chibi berdasarkan foto referensi dari pemilik proyek. Nama dalam game bersifat satir. Semua suara sintetis dan tidak meniru suara tokoh asli. Gubernur Jabar, Raja Sawit, dan Tukang Kayu Ijazah Asli ada di Saga. Di toko Karakter, 19jt Pekerjaan, Pencari Situs, Mayor Jendral dan Sekretaris Presiden dijual mulai 105.000 koin atau 2.100 berlian.
+- **Tokoh** berisi tujuh karikatur manusia bergaya chibi berdasarkan foto referensi dari pemilik proyek. Nama dalam game bersifat satir. Gubernur Jabar, Raja Sawit, dan Tukang Kayu Ijazah Asli ada di Saga. Di toko Karakter, 19jt Pekerjaan, Pencari Situs, Mayor Jendral dan Sekretaris Presiden dijual mulai 105.000 koin atau 2.100 berlian.
 - **Hantu SSR** mencakup Genderuwo, Wewe Gombel, Tuyul, Banaspati dan Kuyang. Kelimanya juga bisa dibeli di koleksi.
 
 <br clear="right">
 
-Setiap karakter memiliki satu kalimat pendek berbahasa Indonesia. Ketuk **Karakter → Dengar suara** untuk mencoba. Klip sintetis eSpeak NG diputar saat berganti karakter di lobi, saat masuk pertandingan dan saat jurus aktif digunakan. Volumenya mengikuti efek suara dan berkurang saat bergabung dengan obrolan suara.
+Musik dan efek permainan tetap aktif saat memilih karakter dan memakai jurus. Jika ingin berbicara dengan pemain lain, gunakan **Chat & suara** di ruang online atau Ranked.
 
 ## Koleksi Nusantara
 
@@ -308,8 +308,6 @@ CHECK_DB=1 npm run test:online
 </p>
 
 Musik mulai setelah interaksi pertama. Saat efek terdengar, musik otomatis merendah lalu kembali perlahan. Atur tiga volume di **Pengaturan** atau sesuaikan suara pertandingan dari **Jeda**. Volume disimpan di perangkat. Kedua lagu dapat diputar luring di PWA dan HTML satu berkas.
-
-Untuk membuat ulang suara karakter, pasang eSpeak NG dan FFmpeg, lalu jalankan <code>node music/voices.cjs</code> dari direktori proyek.
 
 Kedua komposisi menggunakan [instrumen sintetis bersama](music/orkes.py). MP3 sudah tersedia di repo. Untuk merender ulang, pasang NumPy, SciPy dan FFmpeg, lalu jalankan <code>python3 music/layar.py</code> dan <code>python3 music/jejak.py</code>.
 

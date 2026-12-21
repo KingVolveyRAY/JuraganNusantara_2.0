@@ -83,7 +83,6 @@ async function enterGame(g, mode, net = null) {
   persist();
   await started;
   if (token === run) {
-    sound.speak(g.players[seat].hero);
     busy = false;
     refresh();
   }
@@ -805,7 +804,6 @@ async function animateActions(events) {
       await hop(e, speed, token);
     } else if (e.type === 'power') {
       sound.power();
-      if (e.title === Engine.skill(p.hero).name) sound.speak(p.hero);
       stage.innerHTML =
         '<div class="beam"><div class="beamFx">' +
         particles(16) +

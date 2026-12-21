@@ -18,14 +18,17 @@ async function test() {
     const url = process.env.GAME_URL || 'http://127.0.0.1:3000/';
     await page.addInitScript(() => {
       const BrowserAudio = Audio;
+      const play = HTMLMediaElement.prototype.play;
+      window.played = [];
+      HTMLMediaElement.prototype.play = function (...args) {
+        if (this.src) window.played.push(new URL(this.src, location.href).pathname);
+        return play.apply(this, args);
+      };
       // Ukur gain pada jalur musik asli, tanpa mengganti sumber audio.
       const original = AudioContext.prototype.createMediaElementSource;
       AudioContext.prototype.createMediaElementSource = function (element) {
         const source = original.call(this, element);
-        if (element !== window.musicTest) {
-          window.characterTest = element;
-          return source;
-        }
+        if (element !== window.musicTest) return source;
         const connect = source.connect.bind(source);
         source.connect = (bus) => {
           window.musicBus = bus;
@@ -58,7 +61,8 @@ async function test() {
       return (await cache.keys()).map((r) => new URL(r.url).pathname);
     });
     assert(cached.includes('/index.html') && cached.includes('/assets/komo.webp'));
-    assert.equal(cached.filter((x) => x.startsWith('/assets/voices/')).length, 51);
+    const songs = ['/assets/jejak.mp3', '/assets/layar.mp3'];
+    assert.deepEqual(cached.filter((x) => x.endsWith('.mp3')).sort(), songs);
     assert(!cached.some((s) => s.startsWith('/api/')));
     const cdp = await context.newCDPSession(page);
     await cdp.send('Page.enable');
@@ -101,13 +105,9 @@ async function test() {
     await page.locator('#overlay [data-do=close]').first().click();
     await page.locator('[data-do=chars]').first().click();
     await page.locator('[data-do="select:zeus"]').click();
-    await page.waitForFunction(
-      () => characterTest?.currentSrc.endsWith('/voices/zeus.mp3') && characterTest.currentTime > 0.1,
-    );
-    await page.locator('[data-do="speak:zeus"]').click();
-    await page.waitForFunction(() => !characterTest.paused && characterTest.currentTime > 0.1);
+    await page.waitForSelector('.inspect h3:has-text("Zeus")');
+    assert.equal(await page.locator('[data-do^="speak:"]').count(), 0);
     await page.locator('#overlay [data-do=close]').first().click();
-    console.log('PASS PWA · 51 klip luring dan suara Zeus dapat diputar ulang');
     await page.locator('[data-do="start"]').first().click();
     await page.locator('[data-do=saveMode]').click();
     await page.waitForSelector('#loading .mascot');
@@ -126,6 +126,8 @@ async function test() {
     await waitSong('jejak', 96, 0.19);
     await page.locator('.orderCard').first().click();
     await page.waitForFunction(() => game?.seq >= 1);
+    assert.deepEqual(await page.evaluate(() => [...new Set(window.played)].sort()), songs);
+    console.log('PASS pilih karakter dan mulai laga · hanya dua lagu diputar, tanpa dialog karakter');
     assert.deepEqual(errors, []);
     console.log('PASS offline · muat ulang → Komo → mulai → animasi peta → kartu');
   } finally {

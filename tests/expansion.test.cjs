@@ -10,13 +10,12 @@ const D = require('../src/data.js');
 const P = require('../src/progress.js');
 const { Game, skill } = require('../src/engine.js');
 const player = { hero: 'zeus', dice: 'penyu', name: 'Mega' };
-test('Koleksi Saga, 16 landmark unik, satu suara untuk setiap karakter', () => {
+test('Koleksi Saga, 16 landmark unik, gambar dan jurus untuk setiap karakter', () => {
   const cities = D.tiles.filter((x) => x.type === 'city');
   assert.equal(new Set(cities.map((x) => D.landmarks[x.id])).size, 16);
   for (const t of cities) assert.ok(t.lmName && fs.existsSync('assets/' + D.landmarks[t.id] + '.webp'));
   const p = P.clean({ coins: 10000000, gems: 100000 });
   for (const h of D.characters) {
-    assert.ok(fs.statSync('assets/voices/' + h.id + '.mp3').size > 1000);
     assert.ok(fs.existsSync('assets/' + h.id + '.webp') && skill(h.id).id);
     if (['TOKOH', 'DEWA'].includes(h.rar))
       assert.equal(

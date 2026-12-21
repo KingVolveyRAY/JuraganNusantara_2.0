@@ -811,10 +811,6 @@ progress::-webkit-progress-value {
   background: radial-gradient(ellipse at 50% 35%, #ffb490, #912238 85%);
   border-color: #ff7f7b;
 }
-.previewVoice {
-  margin: 0.35em auto;
-  display: flex;
-}
 .resumeBtn {
   margin-bottom: 0.7em;
 }
